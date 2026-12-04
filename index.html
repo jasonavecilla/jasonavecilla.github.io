@@ -699,6 +699,42 @@
     .contact-status.error { color: #f85149; }
     @media (max-width: 960px) { .form-grid { grid-template-columns: 1fr; } }
   
+  
+    .code-hider-btn {
+      background-color: var(--bg-hover);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .code-hider-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-blue);
+    }
+    .code-hidden-block {
+      display: none !important;
+    }
+    .code-hidden-notice {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px dashed var(--border-default);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  
   </style>
 </head>
 <body>
@@ -794,6 +830,7 @@
             <button class="mode-btn active" id="btnPreviewMode" type="button">Preview</button>
             <button class="mode-btn" id="btnRawMode" type="button">Raw</button>
           </div>
+            <button type="button" class="code-hider-btn" id="toggleCodeBlocksBtn">🙈 Hide Code</button>
         </div>
       </div>
 
@@ -1604,6 +1641,50 @@ ${repoLines}`;
       }
     });
 
+  
+    // === CODE HIDER TOGGLE (UI DISPLAY ONLY) ===
+    let codeHidden = false;
+
+    function syncCodeBlocksVisibility() {
+      const blocks = document.querySelectorAll("pre, .raw-view");
+      const btn = document.getElementById("toggleCodeBlocksBtn");
+
+      blocks.forEach((el) => {
+        if (el.id === "rawView" && document.getElementById("btnRawMode")?.classList.contains("active")) {
+          // Keep rawView hidden when codeHidden is true
+        }
+        let notice = el.nextElementSibling;
+        const hasNotice = notice && notice.classList && notice.classList.contains("code-hidden-notice");
+
+        if (codeHidden) {
+          el.classList.add("code-hidden-block");
+          if (!hasNotice) {
+            notice = document.createElement("div");
+            notice.className = "code-hidden-notice";
+            notice.innerHTML = '<span>Code block hidden</span><button type="button" class="code-hider-btn" onclick="window.setCodeHidden(false)">Show Code</button>';
+            el.insertAdjacentElement("afterend", notice);
+          }
+        } else {
+          el.classList.remove("code-hidden-block");
+          if (hasNotice) notice.remove();
+        }
+      });
+
+      if (btn) {
+        btn.textContent = codeHidden ? "👁 Show Code" : "🙈 Hide Code";
+      }
+    }
+
+    window.setCodeHidden = function(hidden) {
+      codeHidden = Boolean(hidden);
+      syncCodeBlocksVisibility();
+    };
+
+    document.getElementById("toggleCodeBlocksBtn")?.addEventListener("click", () => {
+      codeHidden = !codeHidden;
+      syncCodeBlocksVisibility();
+    });
+  
   </script>
 </body>
 </html>
