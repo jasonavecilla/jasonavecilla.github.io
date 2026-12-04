@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jason Avecilla | Embedded Systems, IoT & Full-Stack Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-subtle: #161b22;
+      --bg-inset: #010409;
+      --bg-hover: #21262d;
+      --border-default: #30363d;
+      --border-muted: #21262d;
+      --text-primary: #e6edf3;
+      --text-secondary: #848d97;
+      --text-muted: #6e7681;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-green-dim: rgba(63, 185, 80, 0.15);
+      --accent-purple: #a371f7;
+      --contrib-0: #161b22;
+      --contrib-1: #0e4429;
+      --contrib-2: #006d32;
+      --contrib-3: #26a641;
+      --contrib-4: #39d353;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .top-bar {
+      background-color: var(--bg-inset);
+      border-bottom: 1px solid var(--border-default);
+      padding: 12px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .top-bar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-handle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .top-nav { display: flex; align-items: center; gap: 20px; }
+    .top-nav a {
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      transition: color 0.15s ease;
+    }
+    .top-nav a:hover { color: var(--text-primary); text-decoration: none; }
+
+    .sync-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-green);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      background: var(--accent-green-dim);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 1px solid var(--border-default);
+      object-fit: cover;
+      background-color: var(--bg-subtle);
+    }
+
+    .avatar-status-badge {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .profile-names h1 { font-size: 24px; font-weight: 700; line-height: 1.25; }
+    .profile-names .handle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .profile-bio { font-size: 14px; color: var(--text-primary); }
+
+    .btn-block {
+      width: 100%;
+      padding: 7px 14px;
+      background-color: var(--bg-hover);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-block:hover { background-color: #30363d; border-color: #8b949e; text-decoration: none; }
+
+    .meta-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+    .meta-list li { display: flex; align-items: center; gap: 8px; }
+
+    .sidebar-section { padding-bottom: 16px; border-bottom: 1px solid var(--border-muted); }
+    .sidebar-section:last-child { border-bottom: none; }
+    .sidebar-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .achievement-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(88, 166, 255, 0.14), rgba(163, 113, 247, 0.14));
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      font-size: 12px;
+    }
+
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .readme-box {
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .readme-header {
+      padding: 10px 16px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--bg-hover); color: var(--text-primary); font-weight: 600; }
+
+    .readme-body { padding: 28px 36px; }
+    .raw-view {
+      display: none;
+      padding: 24px 32px;
+      background-color: var(--bg-inset);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #c9d1d9;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg-canvas) 100%);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-title { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .hero-subtitle { font-size: 15px; color: var(--text-secondary); margin-bottom: 14px; }
+    .hero-tags {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.7;
+    }
+
+    .typewriter-box {
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      min-height: 46px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background-color: var(--accent-blue);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      background-color: var(--accent-green);
+      color: #0d1117;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 16px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { filter: brightness(1.1); text-decoration: none; }
+
+    .btn-secondary {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      font-weight: 500;
+      font-size: 13px;
+      padding: 7px 16px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover { border-color: #8b949e; text-decoration: none; }
+
+    .section { margin-bottom: 36px; scroll-margin-top: 76px; }
+    .section:last-child { margin-bottom: 0; }
+
+    .section-heading {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 600;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .code-pill {
+      background-color: rgba(110, 118, 129, 0.2);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .gh-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 13px;
+      border: 1px solid var(--border-default);
+    }
+    .gh-table th, .gh-table td {
+      padding: 10px 14px;
+      border: 1px solid var(--border-default);
+      text-align: left;
+      vertical-align: top;
+    }
+    .gh-table th { background-color: var(--bg-subtle); font-weight: 600; }
+    .gh-table tr:nth-child(even) td { background-color: rgba(22, 27, 34, 0.45); }
+
+    .badge-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background-color: var(--bg-hover);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter-btn {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background-color: rgba(88, 166, 255, 0.15);
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+    }
+
+    .project-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .project-item {
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 16px;
+      background-color: var(--bg-subtle);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .project-item:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+
+    .project-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .project-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-blue);
+    }
+
+    .project-desc {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tech-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    .repo-stats {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .telemetry-subhead {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    .lang-row { margin-bottom: 12px; }
+    .lang-row:last-child { margin-bottom: 0; }
+    .lang-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-canvas);
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border-muted);
+    }
+    .progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease-out; }
+
+    .kpi-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 1px solid var(--border-default);
+      padding-left: 18px;
+    }
+
+    .kpi-item { display: flex; align-items: baseline; gap: 12px; }
+    .kpi-number { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; }
+    .kpi-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .status-pill-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-green);
+      background-color: var(--accent-green-dim);
+      border: 1px solid rgba(63, 185, 80, 0.35);
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .heatmap-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .heatmap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(53, 1fr);
+      gap: 3px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .heatmap-col { display: flex; flex-direction: column; gap: 3px; }
+    .heat-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background-color: var(--contrib-0);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+    .heat-cell:hover {
+      transform: scale(1.25);
+      border-color: var(--text-primary);
+    }
+    .heat-empty { background-color: transparent; border-color: transparent; pointer-events: none; }
+    .heat-1 { background-color: var(--contrib-1); }
+    .heat-2 { background-color: var(--contrib-2); }
+    .heat-3 { background-color: var(--contrib-3); }
+    .heat-4 { background-color: var(--contrib-4); }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(1, 4, 9, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-default);
+    }
+    .close-btn { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; }
+
+    footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      border-top: 1px solid var(--border-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .project-list, .telemetry-grid { grid-template-columns: 1fr; }
+      .kpi-stack {
+        border-left: none;
+        border-top: 1px solid var(--border-default);
+        padding-left: 0;
+        padding-top: 16px;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-handle">
+        <span class="status-dot"></span>
+        <span>jasonavecilla.dev</span>
+        <span class="sync-badge" id="ghSyncStatus">SYNCING GITHUB...</span>
+      </div>
+      <nav class="top-nav">
+        <a href="#whoami">01.whoami</a>
+        <a href="#projects">02.pinned</a>
+        <a href="#telemetry">03.telemetry</a>
+        <a href="#route">04.route</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Sticky Profile Sidebar -->
+    <aside class="sidebar">
+      <div class="avatar-wrapper">
+        <img
+          id="ghAvatar"
+          src="https://avatars.githubusercontent.com/jasonavecilla"
+          alt="Jason Avecilla"
+          class="avatar-img"
+        />
+        <div class="avatar-status-badge">
+          <span>⚡</span>
+          <span>Silent moving</span>
+        </div>
+      </div>
+
+      <div class="profile-names">
+        <h1 id="ghName">Aj guerrer</h1>
+        <div class="handle" id="ghLogin">jasonavecilla</div>
+      </div>
+
+      <p class="profile-bio" id="ghBio">
+        Electrical Engineering student building across hardware, IoT systems, and full-stack web applications.
+      </p>
+
+      <a href="https://github.com/jasonavecilla" target="_blank" rel="noopener noreferrer" class="btn-block">
+        <span>↗</span>
+        <span>Open GitHub Profile</span>
+      </a>
+
+      <ul class="meta-list">
+        <li>
+          <span>🏛️</span>
+          <span id="ghCompany">MFI Polytechnic Institute Inc.</span>
+        </li>
+        <li>
+          <span>📍</span>
+          <span id="ghLocation">Philippines, Quezon City</span>
+        </li>
+        <li>
+          <span>📦</span>
+          <span id="ghRepoCount">Loading repositories...</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Achievements</div>
+        <div class="badges-row">
+          <span class="achievement-pill">🦈 Pull Shark</span>
+          <span class="achievement-pill">🚀 YOLO Shipper</span>
+          <span class="achievement-pill">⚡ Quickdraw</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Affiliations</div>
+        <div class="badges-row">
+          <span class="org-pill">🟢 Chingu Voyages</span>
+          <span class="org-pill">🔴 Koda Camp</span>
+          <span class="org-pill">🔵 KodeGo</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right README-Style Portfolio Content -->
+    <div class="readme-box">
+      <div class="readme-header">
+        <div><span>📄</span> <span>jasonavecilla / README.md</span></div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span id="pinSourceLabel">GITHUB LIVE FEED</span>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="btnPreviewMode" type="button">Preview</button>
+            <button class="mode-btn" id="btnRawMode" type="button">Raw</button>
+          </div>
+        </div>
+      </div>
+
+      <pre class="raw-view" id="rawView"># Jason Avecilla
+Electrical Engineering Student · Embedded Systems, IoT & Full-Stack Developer
+GitHub: https://github.com/jasonavecilla
+
+Loading live pinned repositories from GitHub...</pre>
+
+      <div class="readme-body" id="previewView">
+        <section class="hero-card">
+          <div class="hero-kicker">PORTFOLIO // QUEZON CITY, PH // @JASONAVECILLA</div>
+          <h2 class="hero-title">Jason Avecilla</h2>
+          <div class="hero-subtitle">Electrical Engineering Student · Embedded Systems, IoT &amp; Full-Stack Developer</div>
+          <div class="hero-tags">
+            Focus · embedded systems · internet of things (IoT) · full-stack web applications<br />
+            Home · MFI Polytechnic Institute Inc. · Manila &amp; Quezon City, Philippines
+          </div>
+
+          <div class="typewriter-box">
+            <div>
+              <span style="color: var(--text-muted); margin-right: 8px;">$</span>
+              <span id="typewriterText"></span><span class="cursor"></span>
+            </div>
+            <span style="font-size: 11px; color: var(--text-muted);">LIVE</span>
+          </div>
+
+          <div class="hero-actions">
+            <a href="https://github.com/jasonavecilla" target="_blank" rel="noopener noreferrer" class="btn-primary">
+              <span>GITHUB</span>
+            </a>
+            <a href="#projects" class="btn-secondary">
+              <span>PINNED REPOS</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- 01 — WHOAMI -->
+        <section class="section" id="whoami">
+          <h3 class="section-heading">
+            <span><span style="color: var(--text-muted);">#</span> 01 — WHOAMI</span>
+          </h3>
+          <p>
+            Electrical Engineering student at <strong>MFI Polytechnic Institute Inc.</strong> building across hardware and full-stack web
+            (<span class="code-pill">Python</span>, <span class="code-pill">JavaScript</span>, <span class="code-pill">TypeScript</span>,
+            <span class="code-pill">Ruby on Rails</span>, <span class="code-pill">React</span>, <span class="code-pill">Node.js</span>),
+            bridging embedded systems with responsive web interfaces through collaborative builds.
+          </p>
+
+          <table class="gh-table">
+            <thead>
+              <tr>
+                <th style="width: 140px;">Field</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge-tag">FOCUS</span></td>
+                <td>Embedded Systems · IoT · Full-Stack Web Development</td>
+              </tr>
+              <tr>
+                <td><span class="badge-tag">ALUMNI</span></td>
+                <td>Koda Camp · KodeGo Bootcamp · Chingu.io Voyages · Infinitetch Training Center</td>
+              </tr>
+              <tr>
+                <td><span class="badge-tag">INSTITUTE</span></td>
+                <td>MFI Polytechnic Institute Inc. — Electrical Engineering</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 02 — PINNED PROJECTS (LIVE FROM GITHUB) -->
+        <section class="section" id="projects">
+          <h3 class="section-heading">
+            <span><span style="color: var(--text-muted);">#</span> 02 — PINNED REPOSITORIES</span>
+            <span class="badge-tag" id="pinnedCountBadge">SYNCING...</span>
+          </h3>
+
+          <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" data-filter="all">ALL</button>
+          </div>
+
+          <div class="project-list" id="projectList"></div>
+        </section>
+
+        <!-- 03 — CONTRIBUTION TELEMETRY -->
+        <section class="section" id="telemetry">
+          <h3 class="section-heading">
+            <span><span style="color: var(--text-muted);">#</span> 03 — CONTRIBUTION TELEMETRY</span>
+          </h3>
+
+          <div class="telemetry-grid">
+            <div>
+              <div class="telemetry-subhead">03 // LIVE REPOSITORY LANGUAGE DISTRIBUTION</div>
+              <div id="langBarsContainer">
+                <div class="lang-row">
+                  <div class="lang-label"><span>Calculating languages from GitHub...</span><span>--%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width: 50%; background-color: var(--accent-blue);"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-stack">
+              <div class="kpi-item">
+                <span class="kpi-number" id="kpiPinnedCount">06</span>
+                <span class="kpi-label">Pinned<br />Repositories</span>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-number" id="kpiPublicRepos">--</span>
+                <span class="kpi-label">Public<br />Repositories</span>
+              </div>
+              <div>
+                <span class="status-pill-open">● STATUS: AVAILABLE · OPEN TO COLLAB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real GitHub Contribution Heatmap -->
+          <div class="heatmap-card">
+            <div class="heatmap-header">
+              <span class="mono" style="font-size: 11px;" id="contribTotalHeader">GITHUB CONTRIBUTIONS // LOADING...</span>
+              <span id="heatmapHoverInfo" class="mono" style="font-size: 11px; color: var(--accent-blue);">Hover any cell to inspect</span>
+            </div>
+            <div class="heatmap-grid" id="heatmapGrid"></div>
+            <div class="heatmap-legend">
+              <span id="contribSourceTag" class="mono" style="font-size: 10px;">Source: github.com/jasonavecilla</span>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <span>Less</span>
+                <span class="heat-cell"></span>
+                <span class="heat-cell heat-1"></span>
+                <span class="heat-cell heat-2"></span>
+                <span class="heat-cell heat-3"></span>
+                <span class="heat-cell heat-4"></span>
+                <span>More</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 — THE ROUTE -->
+        <section class="section" id="route">
+          <h3 class="section-heading">
+            <span><span style="color: var(--text-muted);">#</span> 04 — THE ROUTE</span>
+          </h3>
+
+          <table class="gh-table">
+            <thead>
+              <tr>
+                <th style="width: 110px;">Timeline</th>
+                <th>Milestone</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge-tag" style="color: var(--accent-green); border-color: rgba(63,185,80,0.4);">PRESENT</span></td>
+                <td>
+                  <strong>MFI Polytechnic Institute Inc.</strong> — <em>Electrical Engineering Student</em><br />
+                  <span style="color: var(--text-secondary);">Exploring embedded systems, IoT hardware integration, and full-stack software engineering.</span>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge-tag">2024</span></td>
+                <td>
+                  <strong>Koda Camp</strong> — <em>Ruby on Rails Bootcamp</em><br />
+                  <span style="color: var(--text-secondary);">Trained in full-stack MVC architecture, RESTful routing, relational database modeling, and rapid web application development.</span>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge-tag">2023</span></td>
+                <td>
+                  <strong>Chingu.io Voyages</strong> — <em>Tier 3 Full-Stack Developer</em><br />
+                  <span style="color: var(--text-secondary);">Collaborated in agile remote sprints to architect, test, and ship production web applications with international developer teams.</span>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge-tag">2023</span></td>
+                <td>
+                  <strong>KodeGo Bootcamp &amp; Infinitetch Training Center</strong><br />
+                  <span style="color: var(--text-secondary);">Completed intensive full-stack JavaScript/React engineering and hardware/networking foundations.</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 Jason Avecilla · Connected to GitHub API (@jasonavecilla)</span>
+    <span>Quezon City, Philippines</span>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-backdrop" id="projectModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <strong class="mono" id="modalTitle" style="color: var(--accent-blue); font-size: 14px;"></strong>
+        <button class="close-btn" id="closeModalBtn" type="button">&times;</button>
+      </div>
+      <p id="modalDesc" style="color: var(--text-primary); margin-bottom: 16px; font-size: 13.5px;"></p>
+      <div id="modalTags" class="project-tags" style="margin-bottom: 20px;"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn-secondary" id="modalDismissBtn" type="button">Close</button>
+        <a id="modalLiveLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="display: none;">Live Demo</a>
+        <a id="modalRepoLink" href="https://github.com/jasonavecilla" target="_blank" rel="noopener noreferrer" class="btn-primary">Open Repository</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GITHUB_USERNAME = "jasonavecilla";
+
+    const FALLBACK_PROJECTS = [
+      {
+        name: "devex-tools",
+        description: "Developer experience utilities and workflow helpers built for everyday engineering productivity.",
+        language: "JavaScript",
+        stars: 0,
+        forks: 0,
+        link: "https://github.com/jasonavecilla/devex-tools",
+        website: ""
+      },
+      {
+        name: "chingu-v46-tier3-team-27",
+        description: "Collaborative full-stack recipe discovery web application shipped during Chingu.io Tier 3 Voyage.",
+        language: "JavaScript",
+        stars: 0,
+        forks: 0,
+        link: "https://github.com/jasonavecilla",
+        website: ""
+      },
+      {
+        name: "daily-flix",
+        description: "Interactive React movie browsing application powered by real-time catalog data from the TMDB API.",
+        language: "JavaScript",
+        stars: 0,
+        forks: 0,
+        link: "https://github.com/jasonavecilla/daily-flix",
+        website: ""
+      },
+      {
+        name: "plate-palette",
+        description: "Web-based culinary and color/interface showcase built with modern JavaScript.",
+        language: "JavaScript",
+        stars: 0,
+        forks: 0,
+        link: "https://github.com/jasonavecilla/plate-palette",
+        website: ""
+      },
+      {
+        name: "blogify",
+        description: "Full-stack publishing and content management platform supporting structured posts and reader feeds.",
+        language: "JavaScript",
+        stars: 0,
+        forks: 0,
+        link: "https://github.com/jasonavecilla/blogify",
+        website: ""
+      },
+      {
+        name: "employee-management-system",
+        description: "Backend workforce directory and record management system built for structured CRUD operations.",
+        language: "Python",
+        stars: 0,
+        forks: 0,
+        link: "https://github.com/jasonavecilla",
+        website: ""
+      }
+    ];
+
+    const LANG_COLORS = {
+      JavaScript: "#f1e05a",
+      TypeScript: "#3178c6",
+      Python: "#3572A5",
+      Ruby: "#701516",
+      HTML: "#e34c26",
+      CSS: "#563d7c",
+      "C++": "#f34b7d",
+      C: "#555555"
+    };
+
+    // Fetch Real GitHub Contribution Heatmap
+    async function loadRealContributionHeatmap() {
+      const grid = document.getElementById("heatmapGrid");
+      const headerEl = document.getElementById("contribTotalHeader");
+      const hoverInfo = document.getElementById("heatmapHoverInfo");
+      const levels = ["", "heat-1", "heat-2", "heat-3", "heat-4"];
+
+      try {
+        const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`);
+        if (!res.ok) throw new Error("Contribution API error");
+        const data = await res.json();
+
+        const contributions = data.contributions || [];
+        const totalLastYear =
+          (data.total && typeof data.total.lastYear === "number")
+            ? data.total.lastYear
+            : contributions.reduce((sum, day) => sum + (day.count || 0), 0);
+
+        headerEl.textContent = `${totalLastYear.toLocaleString()} CONTRIBUTIONS IN THE LAST YEAR`;
+        grid.innerHTML = "";
+
+        if (contributions.length === 0) throw new Error("Empty contribution list");
+
+        const firstDate = new Date(contributions[0].date + "T00:00:00");
+        const leadingEmptyDays = firstDate.getDay();
+
+        const paddedDays = [
+          ...Array.from({ length: leadingEmptyDays }, () => null),
+          ...contributions
+        ];
+
+        for (let i = 0; i < paddedDays.length; i += 7) {
+          const col = document.createElement("div");
+          col.className = "heatmap-col";
+
+          for (let d = 0; d < 7; d++) {
+            const entry = paddedDays[i + d];
+            const cell = document.createElement("div");
+
+            if (!entry) {
+              cell.className = "heat-cell heat-empty";
+            } else {
+              const lvl = Math.min(Math.max(entry.level || 0, 0), 4);
+              cell.className = "heat-cell " + levels[lvl];
+              const formattedDate = new Date(entry.date + "T00:00:00").toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+              });
+              cell.addEventListener("mouseenter", () => {
+                hoverInfo.textContent = `${entry.count} contribution${entry.count === 1 ? "" : "s"} on ${formattedDate}`;
+              });
+            }
+            col.appendChild(cell);
+          }
+          grid.appendChild(col);
+        }
+      } catch (err) {
+        headerEl.textContent = `GITHUB CONTRIBUTION GRAPH // @${GITHUB_USERNAME.toUpperCase()}`;
+        grid.style.display = "block";
+        grid.innerHTML = `<img src="https://ghchart.rshah.org/39d353/${GITHUB_USERNAME}" alt="Jason Avecilla GitHub Contributions" style="width: 100%; height: auto; filter: invert(0.92) hue-rotate(180deg) brightness(1.15); border-radius: 4px;" />`;
+        hoverInfo.textContent = "Live SVG chart fallback";
+      }
+    }
+
+    // Fetch GitHub User Profile & Pinned Repositories
+    async function syncGitHubData() {
+      const syncBadge = document.getElementById("ghSyncStatus");
+      const pinSourceLabel = document.getElementById("pinSourceLabel");
+
+      try {
+        const userRes = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
+        if (userRes.ok) {
+          const user = await userRes.json();
+          if (user.avatar_url) document.getElementById("ghAvatar").src = user.avatar_url;
+          if (user.name) document.getElementById("ghName").textContent = user.name;
+          if (user.bio) document.getElementById("ghBio").textContent = user.bio;
+          if (user.location) document.getElementById("ghLocation").textContent = user.location;
+          if (user.company) document.getElementById("ghCompany").textContent = user.company;
+          if (typeof user.public_repos === "number") {
+            document.getElementById("ghRepoCount").textContent = `${user.public_repos} Public Repositories`;
+            document.getElementById("kpiPublicRepos").textContent = String(user.public_repos).padStart(2, "0");
+          }
+        }
+
+        let pinnedRepos = [];
+        try {
+          const pinRes = await fetch(`https://pinned.berrysauce.dev/get/${GITHUB_USERNAME}`);
+          if (pinRes.ok) {
+            const rawPins = await pinRes.json();
+            if (Array.isArray(rawPins) && rawPins.length > 0) {
+              pinnedRepos = rawPins.map((r) => ({
+                name: r.name,
+                description: r.description || "Pinned GitHub repository.",
+                language: r.language || "Code",
+                stars: r.stars || 0,
+                forks: r.forks || 0,
+                link: `https://github.com/${r.author || GITHUB_USERNAME}/${r.name}`,
+                website: ""
+              }));
+              pinSourceLabel.textContent = "PINNED REPOS // LIVE";
+            }
+          }
+        } catch (_) {}
+
+        const reposRes = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`);
+        if (reposRes.ok) {
+          const allRepos = await reposRes.json();
+          computeLanguageTelemetry(allRepos);
+
+          const repoMap = new Map(allRepos.map((r) => [r.name.toLowerCase(), r]));
+          pinnedRepos = pinnedRepos.map((p) => {
+            const match = repoMap.get(p.name.toLowerCase());
+            return match ? { ...p, website: match.homepage || "", link: match.html_url || p.link } : p;
+          });
+
+          if (pinnedRepos.length === 0 && allRepos.length > 0) {
+            pinnedRepos = allRepos.filter((r) => !r.fork).slice(0, 6).map((r) => ({
+              name: r.name,
+              description: r.description || "GitHub repository.",
+              language: r.language || "Code",
+              stars: r.stargazers_count || 0,
+              forks: r.forks_count || 0,
+              link: r.html_url,
+              website: r.homepage || ""
+            }));
+            pinSourceLabel.textContent = "TOP REPOS // LIVE";
+          }
+        }
+
+        const finalRepos = pinnedRepos.length > 0 ? pinnedRepos : FALLBACK_PROJECTS;
+        renderProjects(finalRepos);
+        updateRawMarkdown(finalRepos);
+        syncBadge.textContent = "GITHUB CONNECTED";
+      } catch (err) {
+        renderProjects(FALLBACK_PROJECTS);
+        updateRawMarkdown(FALLBACK_PROJECTS);
+        syncBadge.textContent = "OFFLINE CACHE";
+      }
+    }
+
+    function renderProjects(repos) {
+      const listEl = document.getElementById("projectList");
+      const filterBar = document.getElementById("filterBar");
+      document.getElementById("pinnedCountBadge").textContent = `${String(repos.length).padStart(2, "0")} PINNED`;
+      document.getElementById("kpiPinnedCount").textContent = String(repos.length).padStart(2, "0");
+
+      const langs = [...new Set(repos.map((r) => (r.language || "OTHER").toUpperCase()))];
+      filterBar.innerHTML = `<button class="filter-btn active" data-filter="all">ALL (${String(repos.length).padStart(2, "0")})</button>`;
+      langs.forEach((lang) => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn";
+        btn.dataset.filter = lang.toLowerCase();
+        btn.textContent = lang;
+        filterBar.appendChild(btn);
+      });
+
+      listEl.innerHTML = "";
+      repos.forEach((repo, idx) => {
+        const num = String(idx + 1).padStart(2, "0");
+        const lang = repo.language || "Code";
+        const card = document.createElement("article");
+        card.className = "project-item";
+        card.dataset.stack = lang.toLowerCase();
+
+        card.innerHTML = `
+          <div>
+            <div class="project-header">
+              <div class="project-title">${num} / ${repo.name.toUpperCase()}</div>
+              <span style="font-size: 11px; color: ${repo.website ? "var(--accent-green)" : "var(--text-muted)"};" class="mono">
+                ${repo.website ? "● LIVE DEMO" : "↗ INSPECT"}
+              </span>
+            </div>
+            <p class="project-desc">${repo.description}</p>
+          </div>
+          <div class="project-footer">
+            <div class="project-tags">
+              <span class="tech-tag">${lang.toUpperCase()}</span>
+              <span class="tech-tag">GITHUB PINNED</span>
+            </div>
+            <div class="repo-stats">
+              <span>★ ${repo.stars}</span>
+              <span>⑂ ${repo.forks}</span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => openProjectModal(num, repo));
+        listEl.appendChild(card);
+      });
+
+      filterBar.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBar.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const filter = btn.dataset.filter;
+          listEl.querySelectorAll(".project-item").forEach((item) => {
+            item.style.display = filter === "all" || item.dataset.stack === filter ? "flex" : "none";
+          });
+        });
+      });
+    }
+
+    function computeLanguageTelemetry(repos) {
+      const counts = {};
+      let total = 0;
+      repos.forEach((r) => {
+        if (r.language && !r.fork) {
+          counts[r.language] = (counts[r.language] || 0) + 1;
+          total++;
+        }
+      });
+
+      if (total === 0) return;
+
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const container = document.getElementById("langBarsContainer");
+      container.innerHTML = "";
+
+      sorted.forEach(([lang, count]) => {
+        const pct = Math.round((count / total) * 100);
+        const color = LANG_COLORS[lang] || "#58a6ff";
+        const row = document.createElement("div");
+        row.className = "lang-row";
+        row.innerHTML = `
+          <div class="lang-label">
+            <span>${lang}</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${pct}%; background-color: ${color};"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateRawMarkdown(repos) {
+      const repoLines = repos
+        .map((r, i) => `- **0${i + 1} / ${r.name.toUpperCase()}** (\`${r.language || "Code"}\`): ${r.description} — [GitHub](${r.link})`)
+        .join("
+");
+
+      document.getElementById("rawView").textContent = `# Jason Avecilla
+Electrical Engineering Student · Embedded Systems, IoT & Full-Stack Developer
+GitHub: https://github.com/jasonavecilla
+
+## 01 — WHOAMI
+Electrical Engineering student at MFI Polytechnic Institute Inc. building across hardware and full-stack web (\`Python\`, \`JavaScript\`, \`TypeScript\`, \`Ruby on Rails\`, \`React\`, \`Node.js\`).
+
+## 02 — PINNED REPOSITORIES
+${repoLines}`;
+    }
+
+    function openProjectModal(num, repo) {
+      document.getElementById("modalTitle").textContent = `${num} / ${repo.name.toUpperCase()}`;
+      document.getElementById("modalDesc").textContent = repo.description;
+      document.getElementById("modalRepoLink").href = repo.link;
+
+      const liveBtn = document.getElementById("modalLiveLink");
+      if (repo.website) {
+        liveBtn.href = repo.website.startsWith("http") ? repo.website : `https://${repo.website}`;
+        liveBtn.style.display = "inline-flex";
+      } else {
+        liveBtn.style.display = "none";
+      }
+
+      document.getElementById("modalTags").innerHTML = `
+        <span class="tech-tag">${(repo.language || "Code").toUpperCase()}</span>
+        <span class="tech-tag">★ ${repo.stars} STARS</span>
+        <span class="tech-tag">⑂ ${repo.forks} FORKS</span>
+      `;
+      document.getElementById("projectModal").classList.add("open");
+    }
+
+    const modal = document.getElementById("projectModal");
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("modalDismissBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    const btnPreview = document.getElementById("btnPreviewMode");
+    const btnRaw = document.getElementById("btnRawMode");
+    btnPreview.addEventListener("click", () => {
+      btnPreview.classList.add("active");
+      btnRaw.classList.remove("active");
+      document.getElementById("previewView").style.display = "block";
+      document.getElementById("rawView").style.display = "none";
+    });
+    btnRaw.addEventListener("click", () => {
+      btnRaw.classList.add("active");
+      btnPreview.classList.remove("active");
+      document.getElementById("previewView").style.display = "none";
+      document.getElementById("rawView").style.display = "block";
+    });
+
+    const phrases = [
+      "Building Embedded Systems & IoT Prototypes...",
+      "Bridging Hardware Telemetry with Full-Stack Web...",
+      "Syncing Pinned Repositories & Contributions from @jasonavecilla..."
+    ];
+    let pIdx = 0, cIdx = 0, deleting = false;
+    const twEl = document.getElementById("typewriterText");
+    function tick() {
+      const cur = phrases[pIdx];
+      twEl.textContent = deleting ? cur.slice(0, --cIdx) : cur.slice(0, ++cIdx);
+      let delay = deleting ? 35 : 65;
+      if (!deleting && cIdx === cur.length) { delay = 1800; deleting = true; }
+      else if (deleting && cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; delay = 400; }
+      setTimeout(tick, delay);
+    }
+    tick();
+
+    // Initialize Real GitHub Data & Contribution Graph
+    syncGitHubData();
+    loadRealContributionHeatmap();
+  </script>
+</body>
+</html>
