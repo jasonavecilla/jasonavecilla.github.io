@@ -1293,8 +1293,7 @@ Loading live pinned repositories from GitHub...</pre>
     function updateRawMarkdown(repos) {
       const repoLines = repos
         .map((r, i) => `- **0${i + 1} / ${r.name.toUpperCase()}** (\`${r.language || "Code"}\`): ${r.description} — [GitHub](${r.link})`)
-        .join("
-");
+        .join("\n");
 
       document.getElementById("rawView").textContent = `# Jason Avecilla
 Electrical Engineering Student · Embedded Systems, IoT & Full-Stack Developer
