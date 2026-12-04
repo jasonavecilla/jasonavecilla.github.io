@@ -684,6 +684,21 @@
     .project-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .repo-stats { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); display: flex; gap: 10px; }
   
+  
+    .contact-card { background-color: var(--bg-subtle); border: 1px solid var(--border-default); border-radius: 6px; padding: 20px; }
+    .contact-top-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-muted); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field.full-width { grid-column: 1 / -1; }
+    .form-label { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-secondary); }
+    .form-input, .form-textarea { width: 100%; background-color: var(--bg-inset); border: 1px solid var(--border-default); border-radius: 6px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 13px; padding: 9px 12px; }
+    .form-textarea { min-height: 110px; resize: vertical; }
+    .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--accent-blue); }
+    .contact-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .contact-status { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--accent-green); min-height: 18px; }
+    .contact-status.error { color: #f85149; }
+    @media (max-width: 960px) { .form-grid { grid-template-columns: 1fr; } }
+  
   </style>
 </head>
 <body>
@@ -700,6 +715,7 @@
         <a href="#projects">02.pinned</a>
         <a href="#telemetry">03.telemetry</a>
         <a href="#route">04.route</a>
+        <a href="#contact">05.email</a>
       </nav>
     </div>
   </header>
@@ -991,6 +1007,62 @@ Loading live pinned repositories from GitHub...</pre>
               </tr>
             </tbody>
           </table>
+        </section>
+
+        <section class="section" id="contact">
+          <h3 class="section-heading">
+            <span><span style="color: var(--text-muted);">#</span> 05 — SEND AN EMAIL</span>
+            <span class="badge-tag">DIRECT SEND</span>
+          </h3>
+
+          <div class="contact-card">
+            <div class="contact-top-row">
+              <div>
+                <div class="mono" style="font-size: 12px; color: var(--text-secondary);">
+                  Recipient Email: <strong style="color: var(--accent-blue);" id="displayRecipientEmail">avecillajason77@gmail.com</strong>
+                </div>
+                <div style="font-size: 12.5px; color: var(--text-muted);">
+                  Sends directly to avecillajason77@gmail.com via Web3Forms, or use mail app / copy address.
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" id="copyEmailBtn">
+                <span>📋 Copy Email</span>
+              </button>
+            </div>
+
+            <form id="emailContactForm">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="senderName" class="form-label">Your Name</label>
+                  <input type="text" id="senderName" name="name" class="form-input" placeholder="Juan Dela Cruz" required />
+                </div>
+                <div class="form-field">
+                  <label for="senderEmail" class="form-label">Your Email</label>
+                  <input type="email" id="senderEmail" name="email" class="form-input" placeholder="juan@example.com" required />
+                </div>
+                <div class="form-field full-width">
+                  <label for="emailSubject" class="form-label">Subject</label>
+                  <input type="text" id="emailSubject" name="subject" class="form-input" placeholder="Project Inquiry / IoT & Full-Stack Collaboration" required />
+                </div>
+                <div class="form-field full-width">
+                  <label for="emailBody" class="form-label">Message</label>
+                  <textarea id="emailBody" name="message" class="form-textarea" placeholder="Write your message here..." required></textarea>
+                </div>
+              </div>
+
+              <div class="contact-actions">
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                  <button type="submit" class="btn-primary" id="sendEmailSubmitBtn">
+                    <span>✉ Send Email Directly</span>
+                  </button>
+                  <a id="directMailtoLink" href="mailto:avecillajason77@gmail.com" class="btn-secondary">
+                    <span>↗ Mail App Fallback</span>
+                  </a>
+                </div>
+                <span id="contactStatusMsg" class="contact-status"></span>
+              </div>
+            </form>
+          </div>
         </section>
       </div>
     </div>
@@ -1515,6 +1587,69 @@ ${repoLines}`;
     document.getElementById("repoSearchInput")?.addEventListener("input", (e) => {
       searchQuery = e.target.value;
       applyFiltersAndRender();
+    });
+
+  
+    // === WEB3FORMS DIRECT EMAIL CONFIG ===
+    const CONTACT_EMAIL = "avecillajason77@gmail.com";
+    const WEB3FORMS_ACCESS_KEY = "D45e9253-b13d-4d20-9268-a67bd10a2a0e";
+
+    document.getElementById("copyEmailBtn")?.addEventListener("click", async () => {
+      const statusEl = document.getElementById("contactStatusMsg");
+      statusEl?.classList.remove("error");
+      try {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+        if (statusEl) statusEl.textContent = `Copied ${CONTACT_EMAIL} to clipboard.`;
+      } catch (_) {
+        if (statusEl) statusEl.textContent = `Email: ${CONTACT_EMAIL}`;
+      }
+    });
+
+    document.getElementById("emailContactForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("senderName")?.value.trim() || "";
+      const email = document.getElementById("senderEmail")?.value.trim() || "";
+      const subject = document.getElementById("emailSubject")?.value.trim() || "Portfolio Inquiry";
+      const body = document.getElementById("emailBody")?.value.trim() || "";
+      const statusEl = document.getElementById("contactStatusMsg");
+      const submitBtn = document.getElementById("sendEmailSubmitBtn");
+
+      const mailtoUrl = `mailto:${encodeURIComponent(CONTACT_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${body}`)}`;
+      const mailtoLink = document.getElementById("directMailtoLink");
+      if (mailtoLink) mailtoLink.href = mailtoUrl;
+
+      if (submitBtn) submitBtn.disabled = true;
+      statusEl?.classList.remove("error");
+      if (statusEl) statusEl.textContent = `Sending directly to ${CONTACT_EMAIL}...`;
+
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            to_email: CONTACT_EMAIL,
+            from_name: name,
+            replyto: email,
+            subject: subject,
+            message: `Sender: ${name} <${email}>\n\n${body}`
+          })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          if (statusEl) statusEl.textContent = `Sent! Delivered directly to ${CONTACT_EMAIL}.`;
+          e.target.reset();
+        } else {
+          statusEl?.classList.add("error");
+          if (statusEl) statusEl.textContent = data.message || "Failed to send. Try Mail App Fallback.";
+        }
+      } catch (_) {
+        statusEl?.classList.add("error");
+        if (statusEl) statusEl.textContent = "Network error while sending. Try Mail App Fallback.";
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
 
   </script>
