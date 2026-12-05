@@ -1908,7 +1908,7 @@ ${repoLines}`;
     if (finished) return;
     finished = true;
     loader.classList.add("is-done");
-    setTimeout(() => loader.remove(), 900);
+    setTimeout(() => loader?.remove(), 900);
   }
 
   if (document.readyState === "complete") {
