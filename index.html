@@ -1429,7 +1429,11 @@ Loading live pinned repositories from GitHub...</pre>
             }));
             pinSourceLabel.textContent = "TOP REPOS // LIVE";
           }
-        }
+        } else if (typeof computeLanguageTelemetry === "function" && pinnedRepos.length > 0) {
+            computeLanguageTelemetry(pinnedRepos);
+            const kpiEl = document.getElementById("kpiPublicRepos");
+            if (kpiEl && kpiEl.textContent.trim() === "--") kpiEl.textContent = String(pinnedRepos.length).padStart(2, "0");
+          }
 
         const finalRepos = pinnedRepos.length > 0 ? pinnedRepos : FALLBACK_PROJECTS;
         renderProjects(finalRepos);
