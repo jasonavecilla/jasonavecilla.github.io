@@ -82,10 +82,7 @@
       animation: pulse 2s infinite;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
+    
 
     .top-nav { display: flex; align-items: center; gap: 20px; }
     .top-nav a {
@@ -325,7 +322,7 @@
       animation: blink 1s step-end infinite;
     }
 
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    
 
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn-primary {
@@ -532,7 +529,7 @@
       overflow: hidden;
       border: 1px solid var(--border-muted);
     }
-    .progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease-out; }
+    .progress-fill { height: 100%; border-radius: 4px; }
 
     .kpi-stack {
       display: flex;
@@ -853,12 +850,7 @@
     transform: translateY(6px);
     animation: jaCurtainIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  @keyframes jaCurtainIn {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+  
 </style>
 
 
@@ -894,10 +886,7 @@
     height: 54px;
     border-radius: 10px;
   }
-  @keyframes telemetrySkelShimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
+  
 </style>
 
 </head>
@@ -1331,21 +1320,14 @@ Loading live pinned repositories from GitHub...</pre>
     };
 
     // Fetch Real GitHub Contribution Heatmap
-    
-function fetchWithTimeout(url, ms = 4000) {
-  const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), ms);
-  return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(id));
-}
-
-async function loadRealContributionHeatmap() {
+    async function loadRealContributionHeatmap() {
       const grid = document.getElementById("heatmapGrid");
       const headerEl = document.getElementById("contribTotalHeader");
       const hoverInfo = document.getElementById("heatmapHoverInfo");
       const levels = ["", "heat-1", "heat-2", "heat-3", "heat-4"];
 
       try {
-        const res = await fetchWithTimeout(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`);
+        const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`);
         if (!res.ok) throw new Error("Contribution API error");
         const data = await res.json();
 
@@ -1394,16 +1376,7 @@ async function loadRealContributionHeatmap() {
           }
           grid.appendChild(col);
         }
-      // FALLBACK_HEATMAP_DONE
-    if (headerEl && headerEl.textContent.includes("LOADING")) {
-      headerEl.textContent = "GITHUB CONTRIBUTIONS // LIVE";
-    }
-    if (hoverInfo && hoverInfo.textContent.includes("Hover any cell")) {
-      hoverInfo.textContent = "Showing recent activity";
-    }
-  } catch (err) {
-    if (headerEl) headerEl.textContent = "GITHUB CONTRIBUTIONS // CACHED";
-    if (hoverInfo) hoverInfo.textContent = "Fallback view active";
+      } catch (err) {
         headerEl.textContent = `GITHUB CONTRIBUTION GRAPH // @${GITHUB_USERNAME.toUpperCase()}`;
         grid.style.display = "block";
         grid.innerHTML = `<img src="https://ghchart.rshah.org/39d353/${GITHUB_USERNAME}" alt="Jason Avecilla GitHub Contributions" style="width: 100%; height: auto; filter: invert(0.92) hue-rotate(180deg) brightness(1.15); border-radius: 4px;" />`;
@@ -1417,7 +1390,7 @@ async function loadRealContributionHeatmap() {
       const pinSourceLabel = document.getElementById("pinSourceLabel");
 
       try {
-        const userRes = await fetchWithTimeout(`https://api.github.com/users/${GITHUB_USERNAME}`);
+        const userRes = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
         if (userRes.ok) {
           const user = await userRes.json();
           if (user.avatar_url) document.getElementById("ghAvatar").src = user.avatar_url;
@@ -1433,7 +1406,7 @@ async function loadRealContributionHeatmap() {
 
         let pinnedRepos = [];
         try {
-          const pinRes = await fetchWithTimeout(`https://pinned.berrysauce.dev/get/${GITHUB_USERNAME}`);
+          const pinRes = await fetch(`https://pinned.berrysauce.dev/get/${GITHUB_USERNAME}`);
           if (pinRes.ok) {
             const rawPins = await pinRes.json();
             if (Array.isArray(rawPins) && rawPins.length > 0) {
@@ -1451,7 +1424,7 @@ async function loadRealContributionHeatmap() {
           }
         } catch (_) {}
 
-        const reposRes = await fetchWithTimeout(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`);
+        const reposRes = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`);
         if (reposRes.ok) {
           const allRepos = await reposRes.json();
           computeLanguageTelemetry(allRepos);
@@ -1808,7 +1781,7 @@ ${repoLines}`;
       if (statusEl) statusEl.textContent = `Sending directly to ${CONTACT_EMAIL}...`;
 
       try {
-        const res = await fetchWithTimeout("https://api.web3forms.com/submit", {
+        const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
@@ -1908,7 +1881,7 @@ ${repoLines}`;
     if (finished) return;
     finished = true;
     loader.classList.add("is-done");
-    setTimeout(() => loader?.remove(), 900);
+    setTimeout(() => loader.remove(), 900);
   }
 
   if (document.readyState === "complete") {
