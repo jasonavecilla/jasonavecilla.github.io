@@ -1738,13 +1738,47 @@ ${repoLines}`;
   
   </script>
 
+
+
+
 <nav id="mobileBottomNav" aria-label="Mobile Navigation">
-  <a href="#about" class="active">01.about</a>
-  <a href="#stack">02.stack</a>
-  <a href="#repos">03.repos</a>
-  <a href="#route">04.route</a>
-  <a href="#contact">05.email</a>
+  <a href="#about" data-num="01" class="active">01.about</a>
+  <a href="#stack" data-num="02">02.stack</a>
+  <a href="#repos" data-num="03">03.repos</a>
+  <a href="#route" data-num="04">04.route</a>
+  <a href="#contact" data-num="05">05.email</a>
 </nav>
+<script id="mobile-nav-smart-links">
+(function() {
+  const navLinks = document.querySelectorAll("#mobileBottomNav a");
+  const candidates = Array.from(document.querySelectorAll("section[id], div[id], footer[id], h1, h2, h3"));
+
+  navLinks.forEach((link) => {
+    const num = link.dataset.num;
+    const rawId = link.getAttribute("href").replace("#", "");
+    let targetEl = document.getElementById(rawId);
+
+    // Kung walang exact ID match, hanapin ang element na may "01.", "02.", etc.
+    if (!targetEl) {
+      targetEl = candidates.find((el) => {
+        const idMatch = (el.id || "").toLowerCase().includes(rawId);
+        const textMatch = (el.textContent || "").trim().startsWith(num + ".");
+        return idMatch || textMatch;
+      });
+    }
+
+    link.addEventListener("click", (e) => {
+      if (targetEl) {
+        e.preventDefault();
+        navLinks.forEach((l) => l.classList.remove("active"));
+        link.classList.add("active");
+        const y = targetEl.getBoundingClientRect().top + window.scrollY - 16;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    });
+  });
+})();
+</script>
 
 </body>
 </html>
