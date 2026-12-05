@@ -749,6 +749,44 @@
     }
   
   </style>
+
+<style id="mobile-nav-guaranteed">
+  #mobileBottomNav { display: none; }
+  @media screen and (max-width: 768px) {
+    html, body { transform: none !important; padding-bottom: 76px !important; }
+    .nav-links, .top-nav-links, .desktop-nav, .header-nav, header nav:not(#mobileBottomNav), .navbar-nav {
+      display: none !important;
+    }
+    #mobileBottomNav {
+      display: flex !important;
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      height: 58px !important;
+      z-index: 2147483647 !important;
+      background-color: #161b22 !important;
+      border-top: 1px solid #30363d !important;
+      justify-content: space-around !important;
+      align-items: center !important;
+      padding: 4px 6px !important;
+    }
+    #mobileBottomNav a {
+      color: #8b949e !important;
+      text-decoration: none !important;
+      font-family: monospace !important;
+      font-size: 11px !important;
+      padding: 6px 8px !important;
+      border-radius: 6px !important;
+    }
+    #mobileBottomNav a:hover, #mobileBottomNav a.active {
+      color: #58a6ff !important;
+      background-color: rgba(88, 166, 255, 0.16) !important;
+    }
+  }
+</style>
+
 </head>
 <body>
 
@@ -1699,5 +1737,14 @@ ${repoLines}`;
     });
   
   </script>
+
+<nav id="mobileBottomNav" aria-label="Mobile Navigation">
+  <a href="#about" class="active">01.about</a>
+  <a href="#stack">02.stack</a>
+  <a href="#repos">03.repos</a>
+  <a href="#route">04.route</a>
+  <a href="#contact">05.email</a>
+</nav>
+
 </body>
 </html>
