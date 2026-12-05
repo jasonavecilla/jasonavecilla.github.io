@@ -1443,22 +1443,7 @@ Loading live pinned repositories from GitHub...</pre>
             if (kpiEl && kpiEl.textContent.trim() === "--") kpiEl.textContent = String(pinnedRepos.length).padStart(2, "0");
           }
 
-        const mappedAllRepos = Array.isArray(allRepos) && allRepos.length > 0
-  ? allRepos.map((r) => ({
-      name: r.name,
-      description: r.description || "Public GitHub repository.",
-      language: r.language || "Code",
-      stars: r.stargazers_count || 0,
-      forks: r.forks_count || 0,
-      link: r.html_url,
-      website: r.homepage || ""
-    }))
-  : null;
-if (mappedAllRepos) {
-  window.__CACHED_ALL_REPOS__ = mappedAllRepos;
-  try { localStorage.setItem("gh_all_repos_cache", JSON.stringify(mappedAllRepos)); } catch (_) {}
-}
-const finalRepos = pinnedRepos.length > 0 ? pinnedRepos : FALLBACK_PROJECTS;
+        const finalRepos = pinnedRepos.length > 0 ? pinnedRepos : FALLBACK_PROJECTS;
         renderProjects(finalRepos);
         updateRawMarkdown(finalRepos);
         syncBadge.textContent = "GITHUB CONNECTED";
@@ -1470,22 +1455,6 @@ const finalRepos = pinnedRepos.length > 0 ? pinnedRepos : FALLBACK_PROJECTS;
     }
 
     function renderProjects(repos) {
-  if (Array.isArray(repos) && repos.length > 0) {
-    pinnedReposState = repos;
-  }
-  let cachedRepos = window.__CACHED_ALL_REPOS__;
-  if (!cachedRepos) {
-    try { cachedRepos = JSON.parse(localStorage.getItem("gh_all_repos_cache") || "null"); } catch (_) {}
-  }
-  if (Array.isArray(cachedRepos) && cachedRepos.length > 0) {
-    allPublicReposState = cachedRepos;
-  } else if (Array.isArray(repos) && repos.length > 0) {
-    allPublicReposState = repos;
-  }
-  if (typeof applyFiltersAndRender === "function") {
-    applyFiltersAndRender();
-    return;
-  }
       const listEl = document.getElementById("projectList");
       const filterBar = document.getElementById("filterBar");
       document.getElementById("pinnedCountBadge").textContent = `${String(repos.length).padStart(2, "0")} PINNED`;
