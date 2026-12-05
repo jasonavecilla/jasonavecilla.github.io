@@ -863,18 +863,18 @@
 
 
 <style id="telemetry-loading-css">
-  .telemetry-skel-wrap {
+  . {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     padding: 0.5rem 0;
   }
-  .telemetry-skel-row {
+  . {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: 0.65rem;
   }
-  .telemetry-skel-block {
+  . {
     height: 14px;
     border-radius: 6px;
     background: linear-gradient(
@@ -886,11 +886,11 @@
     background-size: 220% 100%;
     animation: telemetrySkelShimmer 1.35s ease-in-out infinite;
   }
-  .telemetry-skel-block.sm {
+  ..sm {
     height: 11px;
     width: 68%;
   }
-  .telemetry-skel-block.lg {
+  ..lg {
     height: 54px;
     border-radius: 10px;
   }
@@ -1950,19 +1950,19 @@ ${repoLines}`;
     }
 
     container.innerHTML = `
-      <div class="telemetry-skel-wrap" aria-label="Loading contribution telemetry">
-        <div class="telemetry-skel-block sm"></div>
-        <div class="telemetry-skel-row">
-          <div class="telemetry-skel-block lg"></div>
-          <div class="telemetry-skel-block lg"></div>
-          <div class="telemetry-skel-block lg"></div>
+      <div class="" aria-label="Loading contribution telemetry">
+        <div class=" sm"></div>
+        <div class="">
+          <div class=" lg"></div>
+          <div class=" lg"></div>
+          <div class=" lg"></div>
         </div>
-        <div class="telemetry-skel-block lg"></div>
+        <div class=" lg"></div>
       </div>
     `;
 
     const observer = new MutationObserver(() => {
-      const hasSkel = container.querySelector(".telemetry-skel-wrap");
+      const hasSkel = container.querySelector(".");
       if (!hasSkel) {
         observer.disconnect();
       }
@@ -1970,7 +1970,7 @@ ${repoLines}`;
     observer.observe(container, { childList: true, subtree: true });
 
     setTimeout(() => {
-      const stillSkel = container.querySelector(".telemetry-skel-wrap");
+      const stillSkel = container.querySelector(".");
       if (stillSkel && container.dataset.originalHtml && container.dataset.originalHtml.trim().length > 0) {
         observer.disconnect();
         container.innerHTML = container.dataset.originalHtml;
