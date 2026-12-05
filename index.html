@@ -820,25 +820,6 @@
 
 
 
-<style id="clean-affiliations-css">
-  .aff-pure-text-badge {
-    border-radius: 999px !important;
-    padding: 0.45rem 1.05rem !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 0 !important;
-  }
-  .aff-pure-text-badge::before,
-  .aff-pure-text-badge::after,
-  .aff-pure-text-badge span:not(.aff-label-only),
-  .aff-pure-text-badge i,
-  .aff-pure-text-badge svg,
-  .aff-pure-text-badge div {
-    display: none !important;
-    content: none !important;
-  }
-</style>
 
 </head>
 <body>
@@ -1811,29 +1792,6 @@ ${repoLines}`;
 
 
 
-<script id="clean-affiliations-js">
-(function() {
-  const names = ["Chingu Voyages", "Koda Camp", "KodeGo"];
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const matched = [];
-  let node;
-  while ((node = walker.nextNode())) {
-    const t = node.nodeValue.trim();
-    if (names.includes(t)) {
-      matched.push({ node, t });
-    }
-  }
-  matched.forEach(({ node, t }) => {
-    const parent = node.parentElement;
-    if (!parent) return;
-    const card = parent.closest("a, button, li, div") || parent;
-    if (card && card !== document.body && card.textContent.trim().includes(t)) {
-      card.classList.add("aff-pure-text-badge");
-      card.innerHTML = '<span class="aff-label-only">' + t + "</span>";
-    }
-  });
-})();
-</script>
 
 </body>
 </html>
