@@ -735,6 +735,19 @@
       gap: 12px;
     }
   
+  
+    /* === HIDE DESKTOP TOP NAV ON MOBILE === */
+    @media (max-width: 768px) {
+      .nav-links,
+      .top-nav-links,
+      .desktop-nav,
+      .header-nav,
+      header nav:not(#mobileBottomNav),
+      .navbar-nav {
+        display: none !important;
+      }
+    }
+  
   </style>
 </head>
 <body>
