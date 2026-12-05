@@ -816,28 +816,25 @@
 </style>
 
 
-<style id="clean-affiliations-css">
-  /* Itago ang colored circles / status dots sa Affiliations */
-  [class*="affiliation"] span[style*="background"],
-  [class*="affiliation"] .dot,
-  [class*="affiliation"] .circle,
-  [class*="affiliation"] .status-dot,
-  #affiliations span[style*="border-radius: 50%"],
-  #affiliations span[style*="border-radius:50%"] {
-    display: none !important;
-  }
 
-  /* Option 3: Pure Text Rounded-Pill Badges */
-  [class*="affiliation"] > div > div,
-  [class*="affiliation"] > ul > li,
-  [class*="affiliation"] .badge,
-  [class*="affiliation"] .chip,
-  [class*="affiliation"] a {
+
+<style id="clean-affiliations-css">
+  .pure-text-affiliation-pill {
     border-radius: 999px !important;
     padding: 0.45rem 1.05rem !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    gap: 0 !important;
+  }
+  .pure-text-affiliation-pill::before,
+  .pure-text-affiliation-pill::after,
+  .pure-text-affiliation-pill span:not(.aff-text-keep),
+  .pure-text-affiliation-pill i,
+  .pure-text-affiliation-pill svg,
+  .pure-text-affiliation-pill div {
+    display: none !important;
+    content: none !important;
   }
 </style>
 
@@ -1808,6 +1805,23 @@ ${repoLines}`;
 
 
 
+
+
+<script id="clean-affiliations-js">
+(function() {
+  const targets = ["Chingu Voyages", "Koda Camp", "KodeGo"];
+  document.querySelectorAll("div, li, a, span, button").forEach((el) => {
+    const txt = (el.textContent || "").trim();
+    if (targets.includes(txt) && el.children.length <= 2) {
+      const badge = el.closest("div, li, a, button") || el;
+      if (badge.textContent.trim() === txt) {
+        badge.classList.add("pure-text-affiliation-pill");
+        badge.textContent = txt;
+      }
+    }
+  });
+})();
+</script>
 
 </body>
 </html>
