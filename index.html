@@ -750,42 +750,6 @@
   
   </style>
 
-<style id="mobile-nav-guaranteed">
-  #mobileBottomNav { display: none; }
-  @media screen and (max-width: 768px) {
-    html, body { transform: none !important; padding-bottom: 76px !important; }
-    .nav-links, .top-nav-links, .desktop-nav, .header-nav, header nav:not(#mobileBottomNav), .navbar-nav {
-      display: none !important;
-    }
-    #mobileBottomNav {
-      display: flex !important;
-      position: fixed !important;
-      bottom: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100% !important;
-      height: 58px !important;
-      z-index: 2147483647 !important;
-      background-color: #161b22 !important;
-      border-top: 1px solid #30363d !important;
-      justify-content: space-around !important;
-      align-items: center !important;
-      padding: 4px 6px !important;
-    }
-    #mobileBottomNav a {
-      color: #8b949e !important;
-      text-decoration: none !important;
-      font-family: monospace !important;
-      font-size: 11px !important;
-      padding: 6px 8px !important;
-      border-radius: 6px !important;
-    }
-    #mobileBottomNav a:hover, #mobileBottomNav a.active {
-      color: #58a6ff !important;
-      background-color: rgba(88, 166, 255, 0.16) !important;
-    }
-  }
-</style>
 
 </head>
 <body>
@@ -1745,51 +1709,6 @@ ${repoLines}`;
 
 
 
-<nav id="mobileBottomNav" aria-label="Mobile Navigation">
-  <a href="#about" data-keywords="about,who i am,01." class="active">01.about</a>
-  <a href="#stack" data-keywords="stack,tech,skills,02.">02.stack</a>
-  <a href="#repos" data-keywords="repos,repositories,projects,03.">03.repos</a>
-  <a href="#route" data-keywords="route,timeline,milestones,experience,04.">04.route</a>
-  <a href="#contact" data-keywords="contact,email,gmail,05.">05.email</a>
-</nav>
-<script id="mobile-nav-smart-links">
-(function() {
-  const navLinks = document.querySelectorAll("#mobileBottomNav a");
-  const blocks = Array.from(document.querySelectorAll("section, article, div.card, div[id], h1, h2, h3"));
-
-  function findTarget(link) {
-    const rawId = link.getAttribute("href").replace("#", "");
-    const byId = document.getElementById(rawId);
-    if (byId) return byId;
-
-    const keywords = (link.dataset.keywords || "").split(",").map(k => k.trim().toLowerCase()).filter(Boolean);
-    for (const kw of keywords) {
-      const idMatch = blocks.find(el => (el.id || "").toLowerCase().includes(kw));
-      if (idMatch) return idMatch;
-    }
-    for (const kw of keywords) {
-      const headingMatch = Array.from(document.querySelectorAll("h1, h2, h3, .section-title, .card-title")).find(el =>
-        (el.textContent || "").toLowerCase().includes(kw)
-      );
-      if (headingMatch) return headingMatch.closest("section, article, div") || headingMatch;
-    }
-    return null;
-  }
-
-  navLinks.forEach((link) => {
-    link.addEventListener("click", (e) => {
-      const targetEl = findTarget(link);
-      if (targetEl) {
-        e.preventDefault();
-        navLinks.forEach((l) => l.classList.remove("active"));
-        link.classList.add("active");
-        const y = targetEl.getBoundingClientRect().top + window.scrollY - 16;
-        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-      }
-    });
-  });
-})();
-</script>
 
 </body>
 </html>
