@@ -1957,6 +1957,7 @@ ${repoLines}`;
       const stillSkel = container.querySelector(".telemetry-skel-wrap");
       if (stillSkel && container.dataset.originalHtml && container.dataset.originalHtml.trim().length > 0) {
         observer.disconnect();
+        container.innerHTML = container.dataset.originalHtml;
       }
     }, 3500);
   }
