@@ -815,6 +815,32 @@
   }
 </style>
 
+
+<style id="clean-affiliations-css">
+  /* Itago ang colored circles / status dots sa Affiliations */
+  [class*="affiliation"] span[style*="background"],
+  [class*="affiliation"] .dot,
+  [class*="affiliation"] .circle,
+  [class*="affiliation"] .status-dot,
+  #affiliations span[style*="border-radius: 50%"],
+  #affiliations span[style*="border-radius:50%"] {
+    display: none !important;
+  }
+
+  /* Option 3: Pure Text Rounded-Pill Badges */
+  [class*="affiliation"] > div > div,
+  [class*="affiliation"] > ul > li,
+  [class*="affiliation"] .badge,
+  [class*="affiliation"] .chip,
+  [class*="affiliation"] a {
+    border-radius: 999px !important;
+    padding: 0.45rem 1.05rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+</style>
+
 </head>
 <body>
 
