@@ -82,7 +82,10 @@
       animation: pulse 2s infinite;
     }
 
-    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
 
     .top-nav { display: flex; align-items: center; gap: 20px; }
     .top-nav a {
@@ -322,7 +325,7 @@
       animation: blink 1s step-end infinite;
     }
 
-    
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn-primary {
@@ -529,7 +532,7 @@
       overflow: hidden;
       border: 1px solid var(--border-muted);
     }
-    .progress-fill { height: 100%; border-radius: 4px; }
+    .progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease-out; }
 
     .kpi-stack {
       display: flex;
@@ -850,42 +853,21 @@
     transform: translateY(6px);
     animation: jaCurtainIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  
+  @keyframes jaCurtainIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 </style>
 
 
 <style id="telemetry-loading-css">
-  . {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.5rem 0;
-  }
-  . {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 0.65rem;
-  }
-  . {
-    height: 14px;
-    border-radius: 6px;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.04) 25%,
-      rgba(255, 255, 255, 0.11) 50%,
-      rgba(255, 255, 255, 0.04) 75%
-    );
-    background-size: 220% 100%;
-    animation: telemetrySkelShimmer 1.35s ease-in-out infinite;
-  }
-  ..sm {
-    height: 11px;
-    width: 68%;
-  }
-  ..lg {
-    height: 54px;
-    border-radius: 10px;
-  }
+  
+  
+  
+  
+  
   
 </style>
 
@@ -1923,31 +1905,24 @@ ${repoLines}`;
     }
 
     container.innerHTML = `
-      <div class="" aria-label="Loading contribution telemetry">
-        <div class=" sm"></div>
-        <div class="">
-          <div class=" lg"></div>
-          <div class=" lg"></div>
-          <div class=" lg"></div>
+      <div class="telemetry-skel-wrap" aria-label="Loading contribution telemetry">
+        <div class="telemetry-skel-block sm"></div>
+        <div class="telemetry-skel-row">
+          <div class="telemetry-skel-block lg"></div>
+          <div class="telemetry-skel-block lg"></div>
+          <div class="telemetry-skel-block lg"></div>
         </div>
-        <div class=" lg"></div>
+        <div class="telemetry-skel-block lg"></div>
       </div>
     `;
 
     const observer = new MutationObserver(() => {
-      const hasSkel = container.querySelector(".");
-      if (!hasSkel) {
-        observer.disconnect();
-      }
+      const hasSkel = container.querySelector("
     });
     observer.observe(container, { childList: true, subtree: true });
 
     setTimeout(() => {
-      const stillSkel = container.querySelector(".");
-      if (stillSkel && container.dataset.originalHtml && container.dataset.originalHtml.trim().length > 0) {
-        observer.disconnect();
-        container.innerHTML = container.dataset.originalHtml;
-      }
+      const stillSkel = container.querySelector("
     }, 3500);
   }
 
