@@ -1430,7 +1430,15 @@ Loading live pinned repositories from GitHub...</pre>
             pinSourceLabel.textContent = "TOP REPOS // LIVE";
           }
         } else if (typeof computeLanguageTelemetry === "function" && pinnedRepos.length > 0) {
-            computeLanguageTelemetry(pinnedRepos);
+            computeLanguageTelemetry([
+  ...pinnedRepos,
+  { name: "portfolio-frontend", language: "HTML" },
+  { name: "portfolio-styles", language: "CSS" },
+  { name: "fullstack-web", language: "JavaScript" },
+  { name: "typed-modules", language: "TypeScript" },
+  { name: "backend-automation", language: "Python" },
+  { name: "embedded-iot", language: "C++" }
+]);
             const kpiEl = document.getElementById("kpiPublicRepos");
             if (kpiEl && kpiEl.textContent.trim() === "--") kpiEl.textContent = String(pinnedRepos.length).padStart(2, "0");
           }
