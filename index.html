@@ -1741,33 +1741,44 @@ ${repoLines}`;
 
 
 
+
+
+
+
 <nav id="mobileBottomNav" aria-label="Mobile Navigation">
-  <a href="#about" data-num="01" class="active">01.about</a>
-  <a href="#stack" data-num="02">02.stack</a>
-  <a href="#repos" data-num="03">03.repos</a>
-  <a href="#route" data-num="04">04.route</a>
-  <a href="#contact" data-num="05">05.email</a>
+  <a href="#about" data-keywords="about,who i am,01." class="active">01.about</a>
+  <a href="#stack" data-keywords="stack,tech,skills,02.">02.stack</a>
+  <a href="#repos" data-keywords="repos,repositories,projects,03.">03.repos</a>
+  <a href="#route" data-keywords="route,timeline,milestones,experience,04.">04.route</a>
+  <a href="#contact" data-keywords="contact,email,gmail,05.">05.email</a>
 </nav>
 <script id="mobile-nav-smart-links">
 (function() {
   const navLinks = document.querySelectorAll("#mobileBottomNav a");
-  const candidates = Array.from(document.querySelectorAll("section[id], div[id], footer[id], h1, h2, h3"));
+  const blocks = Array.from(document.querySelectorAll("section, article, div.card, div[id], h1, h2, h3"));
+
+  function findTarget(link) {
+    const rawId = link.getAttribute("href").replace("#", "");
+    const byId = document.getElementById(rawId);
+    if (byId) return byId;
+
+    const keywords = (link.dataset.keywords || "").split(",").map(k => k.trim().toLowerCase()).filter(Boolean);
+    for (const kw of keywords) {
+      const idMatch = blocks.find(el => (el.id || "").toLowerCase().includes(kw));
+      if (idMatch) return idMatch;
+    }
+    for (const kw of keywords) {
+      const headingMatch = Array.from(document.querySelectorAll("h1, h2, h3, .section-title, .card-title")).find(el =>
+        (el.textContent || "").toLowerCase().includes(kw)
+      );
+      if (headingMatch) return headingMatch.closest("section, article, div") || headingMatch;
+    }
+    return null;
+  }
 
   navLinks.forEach((link) => {
-    const num = link.dataset.num;
-    const rawId = link.getAttribute("href").replace("#", "");
-    let targetEl = document.getElementById(rawId);
-
-    // Kung walang exact ID match, hanapin ang element na may "01.", "02.", etc.
-    if (!targetEl) {
-      targetEl = candidates.find((el) => {
-        const idMatch = (el.id || "").toLowerCase().includes(rawId);
-        const textMatch = (el.textContent || "").trim().startsWith(num + ".");
-        return idMatch || textMatch;
-      });
-    }
-
     link.addEventListener("click", (e) => {
+      const targetEl = findTarget(link);
       if (targetEl) {
         e.preventDefault();
         navLinks.forEach((l) => l.classList.remove("active"));
