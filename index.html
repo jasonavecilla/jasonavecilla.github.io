@@ -861,45 +861,6 @@
   }
 </style>
 
-
-<style id="telemetry-loading-css">
-  .telemetry-skel-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.5rem 0;
-  }
-  .telemetry-skel-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 0.65rem;
-  }
-  .telemetry-skel-block {
-    height: 14px;
-    border-radius: 6px;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.04) 25%,
-      rgba(255, 255, 255, 0.11) 50%,
-      rgba(255, 255, 255, 0.04) 75%
-    );
-    background-size: 220% 100%;
-    animation: telemetrySkelShimmer 1.35s ease-in-out infinite;
-  }
-  .telemetry-skel-block.sm {
-    height: 11px;
-    width: 68%;
-  }
-  .telemetry-skel-block.lg {
-    height: 54px;
-    border-radius: 10px;
-  }
-  @keyframes telemetrySkelShimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-</style>
-
 </head>
 <body>
 
@@ -1900,71 +1861,6 @@ ${repoLines}`;
   } else {
     window.addEventListener("load", () => setTimeout(liftCurtain, 850), { once: true });
     setTimeout(liftCurtain, 2200);
-  }
-})();
-</script>
-
-
-<script id="telemetry-loading-js">
-(function() {
-  function findTelemetryContainer() {
-    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, section, div"));
-    for (const el of headings) {
-      if (el.textContent && el.textContent.toUpperCase().includes("CONTRIBUTION TELEMETRY")) {
-        const host = el.closest("section") || el.parentElement;
-        if (!host) continue;
-        const targets = host.querySelectorAll("[id*='telemetry'], [class*='telemetry'], [id*='contrib'], [class*='contrib'], [id*='heatmap'], [class*='heatmap']");
-        for (const t of targets) {
-          if (t !== host && !t.contains(el) && t.offsetHeight >= 0) {
-            return t;
-          }
-        }
-        return host;
-      }
-    }
-    return null;
-  }
-
-  function renderTelemetrySkeleton() {
-    const container = findTelemetryContainer();
-    if (!container) return;
-
-    if (!container.dataset.originalHtml) {
-      container.dataset.originalHtml = container.innerHTML;
-    }
-
-    container.innerHTML = `
-      <div class="telemetry-skel-wrap" aria-label="Loading contribution telemetry">
-        <div class="telemetry-skel-block sm"></div>
-        <div class="telemetry-skel-row">
-          <div class="telemetry-skel-block lg"></div>
-          <div class="telemetry-skel-block lg"></div>
-          <div class="telemetry-skel-block lg"></div>
-        </div>
-        <div class="telemetry-skel-block lg"></div>
-      </div>
-    `;
-
-    const observer = new MutationObserver(() => {
-      const hasSkel = container.querySelector(".telemetry-skel-wrap");
-      if (!hasSkel) {
-        observer.disconnect();
-      }
-    });
-    observer.observe(container, { childList: true, subtree: true });
-
-    setTimeout(() => {
-      const stillSkel = container.querySelector(".telemetry-skel-wrap");
-      if (stillSkel && container.dataset.originalHtml && container.dataset.originalHtml.trim().length > 0) {
-        observer.disconnect();
-      }
-    }, 3500);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderTelemetrySkeleton, { once: true });
-  } else {
-    renderTelemetrySkeleton();
   }
 })();
 </script>
