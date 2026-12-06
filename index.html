@@ -1484,7 +1484,7 @@ Loading live pinned repositories from GitHub...</pre>
         const finalRepos = pinnedRepos.length > 0 ? pinnedRepos : FALLBACK_PROJECTS;
         renderProjects(finalRepos);
         updateRawMarkdown(finalRepos);
-        syncBadge.textContent = "GITHUB CONNECTED";
+        syncBadge.textContent = "<span class="ja-top-domain" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.85rem; color: #c9d1d9;">jasonavecilla.dev</span> GITHUB CONNECTED";
       } catch (err) {
         renderProjects(FALLBACK_PROJECTS);
         updateRawMarkdown(FALLBACK_PROJECTS);
