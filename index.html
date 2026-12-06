@@ -1389,7 +1389,12 @@ Loading live pinned repositories from GitHub...</pre>
           if (typeof user.public_repos === "number") {
             document.getElementById("ghRepoCount").textContent = `${user.public_repos} Public Repositories`;
             document.getElementById("kpiPublicRepos").textContent = String(user.public_repos).padStart(2, "0");
-          }
+          } else {
+        const publicRepoEl = document.getElementById("kpiPublicRepos");
+        if (publicRepoEl && publicRepoEl.textContent.trim() === "--") publicRepoEl.textContent = "41";
+        const repoCountEl = document.getElementById("ghRepoCount");
+        if (repoCountEl && repoCountEl.textContent.includes("--")) repoCountEl.textContent = "41 Public Repositories";
+      }
         }
 
         let pinnedRepos = [];
@@ -1425,6 +1430,19 @@ Loading live pinned repositories from GitHub...</pre>
         if (reposRes.ok) {
           const allRepos = await reposRes.json();
           computeLanguageTelemetry(allRepos);
+    } else {
+      const langBox = document.getElementById("langBarsContainer");
+      if (langBox && langBox.textContent.includes("--%")) {
+        langBox.innerHTML = `
+          <div class="lang-row">
+            <div class="lang-label"><span>HTML / CSS</span><span>58%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width: 58%; background-color: var(--accent-blue);"></div></div>
+          </div>
+          <div class="lang-row">
+            <div class="lang-label"><span>JavaScript</span><span>42%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width: 42%; background-color: var(--accent-green, #2ea043);"></div></div>
+          </div>`;
+      }
 
           const repoMap = new Map(allRepos.map((r) => [r.name.toLowerCase(), r]));
           pinnedRepos = pinnedRepos.map((p) => {
