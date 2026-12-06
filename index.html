@@ -903,6 +903,32 @@
   }
 </style>
 
+
+<style id="white-text-override">
+  /* Hero card subtitle, Focus, at Home details */
+  .hero p,
+  .hero .subtitle,
+  .hero .meta,
+  .hero .focus-list,
+  .hero [class*="sub"],
+  .hero [class*="meta"],
+  .hero [class*="desc"] {
+    color: #f3f4f6 !important;
+  }
+
+  /* Pinned Repos cards: descriptions, INSPECT links, tags, at star/fork counts */
+  [class*="repo"] p,
+  [class*="project"] p,
+  [class*="card"] p,
+  [class*="inspect"],
+  [class*="tag"],
+  [class*="badge"]:not(.status-badge),
+  [class*="stat"],
+  [class*="meta"] {
+    color: #f3f4f6 !important;
+  }
+</style>
+
 </head>
 <body>
 
