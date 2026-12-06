@@ -750,8 +750,6 @@
   
   </style>
 
-
-
 <style id="minimalist-contact-css">
   #contact {
     max-width: 640px;
@@ -815,15 +813,6 @@
   }
 </style>
 
-
-
-
-
-
-
-
-
-
 <style id="page-loader-css">
   #page-loader {
     position: fixed;
@@ -861,7 +850,6 @@
   }
 </style>
 
-
 <style id="telemetry-loading-css">
   
   
@@ -873,106 +861,7 @@
 
 </head>
 <body>
-<style>
-  #ja-icon-loader {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    background-color: #0d1117;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
-  }
-  #ja-icon-loader.ja-loader-hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .ja-loader-ring-wrap {
-    position: relative;
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .ja-loader-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid #21262d;
-    border-top-color: #c9d1d9;
-    animation: ja-spin 0.9s linear infinite;
-  }
-  .ja-loader-monogram {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #e6edf3;
-  }
-  .ja-loader-label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: #8b949e;
-  }
-  @keyframes ja-spin {
-    to { transform: rotate(360deg); }
-  }
-
-  #ja-skeleton-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background-color: #0d1117;
-    color: #c9d1d9;
-    display: flex;
-    justify-content: center;
-    padding: 32px 20px;
-    overflow: hidden;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
-  }
-  #ja-skeleton-overlay.ja-skel-hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .ja-skel-wrap {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .ja-skel-shimmer {
-    background: linear-gradient(90deg, #161b22 25%, #21262d 50%, #161b22 75%);
-    background-size: 200% 100%;
-    animation: ja-shimmer 1.2s infinite ease-in-out;
-    border-radius: 6px;
-  }
-  @keyframes ja-shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-  .ja-skel-top { display: flex; gap: 10px; align-items: center; }
-  .ja-skel-pill { height: 22px; width: 120px; }
-  .ja-skel-badge { height: 22px; width: 110px; }
-  .ja-skel-avatar-row { display: flex; justify-content: center; margin: 8px 0; }
-  .ja-skel-avatar { width: 180px; height: 180px; border-radius: 9999px; }
-  .ja-skel-line-lg { height: 26px; width: 65%; }
-  .ja-skel-line-md { height: 18px; width: 45%; }
-  .ja-skel-btn { height: 40px; width: 100%; margin: 4px 0; }
-  .ja-skel-line-sm { height: 16px; width: 75%; }
-  .ja-skel-card { height: 96px; width: 100%; margin-top: 6px; }
-</style>
-<div id="ja-icon-loader" aria-hidden="true">
-  <div class="ja-loader-ring-wrap">
-    <div class="ja-loader-ring"></div>
-    <span class="ja-loader-monogram">JA</span>
+<span class="ja-loader-monogram">JA</span>
   </div>
   <span class="ja-loader-label">jasonavecilla.dev</span>
 </div>
@@ -993,29 +882,6 @@
     <div class="ja-skel-shimmer ja-skel-card"></div>
   </div>
 </div>
-<script>
-  (function() {
-    setTimeout(function() {
-      var iconEl = document.getElementById("ja-icon-loader");
-      if (iconEl) {
-        iconEl.classList.add("ja-loader-hide");
-        setTimeout(function() {
-          if (iconEl && iconEl.parentNode) iconEl.parentNode.removeChild(iconEl);
-        }, 400);
-      }
-    }, 1500);
-
-    setTimeout(function() {
-      var skelEl = document.getElementById("ja-skeleton-overlay");
-      if (skelEl) {
-        skelEl.classList.add("ja-skel-hide");
-        setTimeout(function() {
-          if (skelEl && skelEl.parentNode) skelEl.parentNode.removeChild(skelEl);
-        }, 400);
-      }
-    }, 3000);
-  })();
-</script>
 <span class="ja-loader-monogram">JA</span>
   </div>
   <span class="ja-loader-label">jasonavecilla.dev</span>
@@ -1062,9 +928,6 @@
 <div id="page-loader" aria-hidden="true">
   <span class="ja-curtain-mark">JA</span>
 </div>
-
-
-
 
   <header class="top-bar">
     <div class="top-bar-inner">
@@ -2035,21 +1898,6 @@ ${repoLines}`;
   
   </script>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <script id="page-loader-js">
 (function() {
   const loader = document.getElementById("page-loader");
@@ -2071,7 +1919,6 @@ ${repoLines}`;
   }
 })();
 </script>
-
 
 <script id="telemetry-loading-js">
 (function() {
