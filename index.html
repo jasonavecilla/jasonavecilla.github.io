@@ -861,10 +861,64 @@
 
 </head>
 <body>
-<span class="ja-loader-monogram">JA</span>
-  </div>
-  <span class="ja-loader-label">jasonavecilla.dev</span>
-</div>
+<style>
+  #ja-skeleton-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: #0d1117;
+    color: #c9d1d9;
+    display: flex;
+    justify-content: center;
+    padding: 32px 20px;
+    overflow: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  #ja-skeleton-overlay.ja-skel-hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .ja-skel-wrap {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ja-skel-shimmer {
+    background: linear-gradient(90deg, #161b22 25%, #21262d 50%, #161b22 75%);
+    background-size: 200% 100%;
+    animation: ja-shimmer 1.2s infinite ease-in-out;
+    border-radius: 6px;
+  }
+  @keyframes ja-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .ja-skel-top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .ja-skel-pill { height: 22px; width: 120px; }
+  .ja-skel-badge { height: 22px; width: 110px; }
+  .ja-skel-avatar-row {
+    display: flex;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .ja-skel-avatar {
+    width: 180px;
+    height: 180px;
+    border-radius: 9999px;
+  }
+  .ja-skel-line-lg { height: 26px; width: 65%; }
+  .ja-skel-line-md { height: 18px; width: 45%; }
+  .ja-skel-btn { height: 40px; width: 100%; margin: 4px 0; }
+  .ja-skel-line-sm { height: 16px; width: 75%; }
+  .ja-skel-card { height: 96px; width: 100%; margin-top: 6px; }
+</style>
 <div id="ja-skeleton-overlay" aria-hidden="true">
   <div class="ja-skel-wrap">
     <div class="ja-skel-top">
@@ -882,6 +936,36 @@
     <div class="ja-skel-shimmer ja-skel-card"></div>
   </div>
 </div>
+<script>
+  (function() {
+    setTimeout(function() {
+      var skelEl = document.getElementById("ja-skeleton-overlay");
+      if (skelEl) {
+        skelEl.classList.add("ja-skel-hide");
+        setTimeout(function() {
+          if (skelEl && skelEl.parentNode) skelEl.parentNode.removeChild(skelEl);
+        }, 400);
+      }
+    }, 3000);
+  })();
+</script>
+<span class="ja-loader-monogram">JA</span>
+  </div>
+  <span class="ja-loader-label">jasonavecilla.dev</span>
+</div>
+<div class="ja-skel-shimmer ja-skel-badge"></div>
+    </div>
+    <div class="ja-skel-avatar-row">
+      <div class="ja-skel-shimmer ja-skel-avatar"></div>
+    </div>
+    <div class="ja-skel-shimmer ja-skel-line-lg"></div>
+    <div class="ja-skel-shimmer ja-skel-line-md"></div>
+    <div class="ja-skel-shimmer ja-skel-btn"></div>
+    <div class="ja-skel-shimmer ja-skel-line-sm"></div>
+    <div class="ja-skel-shimmer ja-skel-line-sm"></div>
+    <div class="ja-skel-shimmer ja-skel-card"></div>
+  </div>
+</div>
 <span class="ja-loader-monogram">JA</span>
   </div>
   <span class="ja-loader-label">jasonavecilla.dev</span>
@@ -912,19 +996,6 @@
     <div class="ja-skel-shimmer ja-skel-card"></div>
   </div>
 </div>
-<script>
-  (function() {
-    function hideSkeleton() {
-      var el = document.getElementById("ja-skeleton-overlay");
-      if (!el) return;
-      el.classList.add("ja-skel-hide");
-      setTimeout(function() {
-        if (el && el.parentNode) el.parentNode.removeChild(el);
-      }, 400);
-    }
-    setTimeout(hideSkeleton, 3000);
-  })();
-</script>
 <div id="page-loader" aria-hidden="true">
   <span class="ja-curtain-mark">JA</span>
 </div>
