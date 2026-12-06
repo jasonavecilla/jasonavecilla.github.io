@@ -748,7 +748,13 @@
       }
     }
   
-  </style>
+  
+/* Fix PINNED card header overflow on mobile */
+.pinned-header, [class*="pinned"] header, .readme-header {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+</style>
 
 
 
