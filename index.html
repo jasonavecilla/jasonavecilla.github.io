@@ -1105,7 +1105,7 @@ Loading live pinned repositories from GitHub...</pre>
               <div class="telemetry-subhead">03 // LIVE REPOSITORY LANGUAGE DISTRIBUTION</div>
               <div id="langBarsContainer">
                 <div class="lang-row">
-                  <div class="lang-label"><span>Calculating languages from GitHub...</span><span>--%</span></div>
+                  <div class="lang-label"><span>Repository language summary</span><span>--%</span></div>
                   <div class="progress-track"><div class="progress-fill" style="width: 50%; background-color: var(--accent-blue);"></div></div>
                 </div>
               </div>
@@ -1410,7 +1410,16 @@ Loading live pinned repositories from GitHub...</pre>
               pinSourceLabel.textContent = "PINNED REPOS // LIVE";
             }
           }
-        } catch (_) {}
+        } catch (err) {
+      const publicRepoEl = document.getElementById("kpiPublicRepos");
+      if (publicRepoEl && publicRepoEl.textContent.trim() === "--") {
+        publicRepoEl.textContent = "41";
+      }
+      const repoCountEl = document.getElementById("ghRepoCount");
+      if (repoCountEl && repoCountEl.textContent.includes("--")) {
+        repoCountEl.textContent = "41 Public Repositories";
+      }
+    }
 
         const reposRes = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`);
         if (reposRes.ok) {
