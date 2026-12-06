@@ -820,54 +820,6 @@
     background: #22c55e;
   }
 </style>
-
-
-
-
-
-
-
-
-
-
-<style id="page-loader-css">
-  #page-loader {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    background: #090c10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: translateY(0%);
-    opacity: 1;
-    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease, visibility 0.65s ease;
-  }
-  #page-loader.is-done {
-    transform: translateY(-100%);
-    opacity: 0.96;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  #page-loader .ja-curtain-mark {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 1.4rem;
-    font-weight: 500;
-    letter-spacing: 0.24em;
-    color: #f3f4f6;
-    opacity: 0;
-    transform: translateY(6px);
-    animation: jaCurtainIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  @keyframes jaCurtainIn {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>
-
-
 <style id="telemetry-loading-css">
   
   
@@ -879,15 +831,7 @@
 
 </head>
 <body>
-
-<div id="page-loader" aria-hidden="true">
-  <span class="ja-curtain-mark">JA</span>
-</div>
-
-
-
-
-  <header class="top-bar">
+<header class="top-bar">
     <div class="top-bar-inner">
       <div class="brand-handle">
         <span class="status-dot"></span>
