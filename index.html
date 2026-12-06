@@ -2026,21 +2026,9 @@ ${repoLines}`;
     }
 
     container.innerHTML = `
-      <div class="telemetry-skel-wrap" aria-label="Loading contribution telemetry">
-        <div class="telemetry-skel-block sm"></div>
-        <div class="telemetry-skel-row">
-          <div class="telemetry-skel-block lg"></div>
-          <div class="telemetry-skel-block lg"></div>
-          <div class="telemetry-skel-block lg"></div>
         </div>
-        <div class="telemetry-skel-block lg"></div>
       </div>
     `;
-
-    const observer = new MutationObserver(() => {
-      const hasSkel = container.querySelector("
-    });
-    observer.observe(container, { childList: true, subtree: true });
 
     setTimeout(() => {
       const stillSkel = container.querySelector("
