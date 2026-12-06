@@ -1569,7 +1569,7 @@ ${repoLines}`;
     function openProjectModal(num, repo) {
       document.getElementById("modalTitle").textContent = `${num} / ${repo.name.toUpperCase()}`;
       document.getElementById("modalDesc").textContent = repo.description;
-      document.getElementById("modalRepoLink").href = repo.link;
+      document.getElementById("modalRepoLink").href = repo.link || repo.html_url || ("https://github.com/" + GITHUB_USERNAME + "/" + encodeURIComponent(repo.name || ""));
 
       const liveBtn = document.getElementById("modalLiveLink");
       if (repo.website) {
