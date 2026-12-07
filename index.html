@@ -1207,7 +1207,7 @@ Loading live pinned repositories from GitHub...</pre>
       border: 0;
       padding: 0;
       cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.15s ease, filter 0.15s ease;
+      transition: opacity 0.15s ease, filter 0.15s ease;
     }
     .ja-in-seg.dim { opacity: 0.25; }
     .ja-in-seg.active { filter: brightness(1.25); }
@@ -1295,10 +1295,10 @@ Loading live pinned repositories from GitHub...</pre>
   </style>
 
   <div class="ja-in-meta">
-    <span class="ja-in-status" id="jaStackStatus">SYNCING...</span>
+    <span class="ja-in-status" id="jaStackStatus">READY</span>
     <div class="ja-in-actions">
       <button type="button" class="ja-in-reset" id="jaStackReset" style="display:none;">RESET</button>
-      <span class="ja-in-badge" id="jaStackBadge">LIVE</span>
+      <span class="ja-in-badge" id="jaStackBadge">READY</span>
     </div>
   </div>
   <div class="ja-in-bar" id="jaStackBar"></div>
@@ -1308,8 +1308,8 @@ Loading live pinned repositories from GitHub...</pre>
   <script>
   (function () {
     const USER = "jasonavecilla";
-    const CACHE_KEY = "ja_card03_stack_v4";
-    const TTL = 15 * 60 * 1000;
+    const CACHE_KEY = "ja_card03_stack_v5";
+    const TTL = 30 * 60 * 1000;
     const COLORS = {
       HTML: "#e34c26", CSS: "#38bdf8", JavaScript: "#f1e05a",
       TypeScript: "#60a5fa", Python: "#34d399", "C++": "#f472b6",
@@ -1355,7 +1355,6 @@ Loading live pinned repositories from GitHub...</pre>
       }
     ];
 
-    let STACKS = [], REPOS = [], selected = null, hovered = null;
     const barEl = document.getElementById("jaStackBar");
     const legEl = document.getElementById("jaStackLegend");
     const gridEl = document.getElementById("jaStackGrid");
@@ -1365,6 +1364,11 @@ Loading live pinned repositories from GitHub...</pre>
 
     if (!barEl || !legEl || !gridEl) return;
 
+    let STACKS = FALLBACK_STACKS.slice();
+    let REPOS = FALLBACK_REPOS.slice();
+    let selected = null;
+    let hovered = null;
+
     function buildStacks(repos) {
       const counts = {};
       repos.forEach(r => {
@@ -1372,6 +1376,7 @@ Loading live pinned repositories from GitHub...</pre>
         counts[l] = (counts[l] || 0) + 1;
       });
       const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (!entries.length) return FALLBACK_STACKS.slice();
       const total = entries.reduce((s, [, c]) => s + c, 0) || 1;
       let sum = 0;
       return entries.map(([lang, count], i) => {
@@ -1383,7 +1388,7 @@ Loading live pinned repositories from GitHub...</pre>
     }
 
     function normRepos(raw) {
-      return raw.filter(r => !r.fork).slice(0, 6).map(r => ({
+      const clean = raw.filter(r => !r.fork).slice(0, 6).map(r => ({
         name: r.name,
         desc: r.description || "Public repository on github.com/jasonavecilla",
         primary: (r.language || "Other").toLowerCase(),
@@ -1391,14 +1396,28 @@ Loading live pinned repositories from GitHub...</pre>
         stars: r.stargazers_count || 0,
         url: r.html_url
       }));
+      return clean.length ? clean : FALLBACK_REPOS.slice();
     }
 
-    function activeKey() {
-      return hovered || selected;
+    function readCache() {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY) || localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCache(payload) {
+      try {
+        const str = JSON.stringify(payload);
+        sessionStorage.setItem(CACHE_KEY, str);
+        localStorage.setItem(CACHE_KEY, str);
+      } catch (_) {}
     }
 
     function render() {
-      const key = activeKey();
+      const key = hovered || selected;
       const activeObj = STACKS.find(s => s.key === key);
 
       barEl.innerHTML = STACKS.map(s =>
@@ -1445,29 +1464,47 @@ Loading live pinned repositories from GitHub...</pre>
     }
 
     async function init() {
+      const cached = readCache();
+      if (cached && Array.isArray(cached.data)) {
+        const own = cached.data.filter(r => !r.fork);
+        REPOS = normRepos(own);
+        STACKS = buildStacks(own);
+        bgEl.textContent = Date.now() - cached.ts < TTL ? "CACHED" : "LOCAL";
+        render();
+        if (Date.now() - cached.ts < TTL) return;
+      } else {
+        bgEl.textContent = "SNAPSHOT";
+        render();
+      }
+
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
       try {
-        const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-        let raw = null;
-        if (cached && Date.now() - cached.ts < TTL) {
-          raw = cached.data;
-          bgEl.textContent = "CACHED";
-        } else {
-          const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`);
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          raw = await res.json();
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: raw }));
-          bgEl.textContent = "LIVE";
-        }
+        const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`, {
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const raw = await res.json();
+        if (!Array.isArray(raw)) throw new Error("Invalid payload");
+        writeCache({ ts: Date.now(), data: raw });
         const own = raw.filter(r => !r.fork);
         REPOS = normRepos(own);
         STACKS = buildStacks(own);
-      } catch (e) {
-        STACKS = FALLBACK_STACKS;
-        REPOS = FALLBACK_REPOS;
-        bgEl.textContent = "SNAPSHOT";
+        bgEl.textContent = "LIVE";
+        render();
+      } catch (_) {
+        clearTimeout(timer);
+        if (!cached) {
+          STACKS = FALLBACK_STACKS.slice();
+          REPOS = FALLBACK_REPOS.slice();
+          bgEl.textContent = "SNAPSHOT";
+          render();
+        }
       }
-      render();
     }
+
+    render();
     init();
   })();
   </script>
