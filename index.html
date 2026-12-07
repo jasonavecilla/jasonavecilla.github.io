@@ -2405,8 +2405,9 @@ setTimeout(() => {
 
 
 
+
 <!-- JA-FLOATING-TOP-START -->
-<a href="#top" id="jaFloatingTop" aria-label="Back to top" style="position:fixed;right:16px;bottom:16px;z-index:50;color:#e5e7eb;text-decoration:none;border:1px solid #374151;background:#111827;padding:8px 12px;border-radius:999px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.35);">
+<a href="#top" id="jaFloatingTop" aria-label="Back to top" style="display:none;position:fixed;right:16px;bottom:16px;z-index:50;color:#e5e7eb;text-decoration:none;border:1px solid #374151;background:#111827;padding:8px 12px;border-radius:999px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.35);">
   Top ↑
 </a>
 <script>
@@ -2415,10 +2416,23 @@ setTimeout(() => {
     document.body.id = "top";
   }
   const topBtn = document.getElementById("jaFloatingTop");
-  topBtn?.addEventListener("click", (e) => {
+  if (!topBtn) return;
+
+  topBtn.addEventListener("click", (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: "auto" });
   });
+
+  function toggleTopBtn() {
+    const doc = document.documentElement;
+    const scrollBottom = window.scrollY + window.innerHeight;
+    const nearBottom = doc.scrollHeight - scrollBottom <= 260;
+    topBtn.style.display = nearBottom ? "inline-block" : "none";
+  }
+
+  window.addEventListener("scroll", toggleTopBtn, { passive: true });
+  window.addEventListener("resize", toggleTopBtn, { passive: true });
+  toggleTopBtn();
 })();
 </script>
 <!-- JA-FLOATING-TOP-END -->
