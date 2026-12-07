@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>jasonavecilla.dev — Live GitHub Stack Breakdown</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #111827;
+    --surface-2: #0f1623;
+    --border: #1f2937;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --ok: #2ea043;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 20px 16px 48px; line-height: 1.5; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .brand { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--text); text-decoration: none; }
+  .conn-badge { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 6px; background: rgba(46, 160, 67, 0.14); border: 1px solid rgba(46, 160, 67, 0.4); color: #4ade80; }
+  .conn-badge.fallback { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .status { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+  .bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #0d131f; border: 1px solid var(--border); gap: 2px; margin-bottom: 14px; }
+  .seg { height: 100%; border: 0; cursor: pointer; transition: opacity 0.15s ease, filter 0.15s ease; }
+  .seg.dim { opacity: 0.25; }
+  .seg.active { filter: brightness(1.2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: 12px; padding: 6px 10px; border-radius: 6px; cursor: pointer; transition: border-color 0.15s ease, opacity 0.15s ease; }
+  .pill:hover, .pill.active { border-color: var(--accent); }
+  .pill.dim { opacity: 0.4; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .pct { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .repo { display: block; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; transition: border-color 0.15s ease, opacity 0.15s ease; }
+  .repo:hover, .repo.match { border-color: var(--accent); }
+  .repo.dim { opacity: 0.28; }
+  .repo-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .repo-title { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--text); word-break: break-word; }
+  .repo-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .repo-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+  .tag.hit { color: var(--text); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="https://jasonavecilla.github.io/">jasonavecilla.dev</a>
+    <span class="conn-badge" id="connBadge">SYNCING GITHUB...</span>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="label">LIVE LANGUAGE &amp; STACK BREAKDOWN</span>
+      <span class="status" id="filterStatus">LOADING REPOS...</span>
+    </div>
+    <div class="bar" id="stackBar"></div>
+    <div class="legend" id="stackLegend"></div>
+  </section>
+
+  <section class="grid" id="repoGrid"></section>
+</div>
+
+<script>
+  const GITHUB_USER = "jasonavecilla";
+  const CACHE_KEY = "gh_stack_cache_v1";
+  const CACHE_TTL_MS = 10 * 60 * 1000;
+
+  const LANG_COLORS = {
+    HTML: "#e34c26",
+    CSS: "#38bdf8",
+    JavaScript: "#facc15",
+    TypeScript: "#60a5fa",
+    Python: "#34d399",
+    "C++": "#f472b6",
+    C: "#94a3b8",
+    Shell: "#2ea043",
+    Other: "#a78bfa"
+  };
+
+  const FALLBACK_REPOS = [
+    {
+      name: "jasonavecilla.github.io",
+      description: "Minimalist developer portfolio & static telemetry system.",
+      language: "HTML",
+      topics: ["css", "ux-design"],
+      stargazers_count: 1,
+      html_url: "https://github.com/jasonavecilla/jasonavecilla.github.io"
+    }
+  ];
+
+  let STACKS = [];
+  let REPOS = [];
+  let locked = null;
+  let hovered = null;
+
+  const badgeEl = document.getElementById("connBadge");
+  const barEl = document.getElementById("stackBar");
+  const legendEl = document.getElementById("stackLegend");
+  const gridEl = document.getElementById("repoGrid");
+  const statusEl = document.getElementById("filterStatus");
+
+  const activeKey = () => hovered || locked;
+
+  function buildStacksFromRepos(repos) {
+    const counts = {};
+    repos.forEach(r => {
+      const lang = r.language || "Other";
+      counts[lang] = (counts[lang] || 0) + 1;
+    });
+
+    const entries = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+
+    const shownTotal = entries.reduce((sum, [, c]) => sum + c, 0) || 1;
+    let pctSum = 0;
+
+    return entries.map(([lang, count], idx) => {
+      let pct = Math.round((count / shownTotal) * 100);
+      if (idx === entries.length - 1) pct = Math.max(1, 100 - pctSum);
+      pctSum += pct;
+      return {
+        key: lang.toLowerCase(),
+        label: lang,
+        pct,
+        color: LANG_COLORS[lang] || "#a78bfa"
+      };
+    });
+  }
+
+  function normalizeRepos(rawRepos) {
+    return rawRepos
+      .filter(r => !r.fork)
+      .map(r => {
+        const primary = (r.language || "Other").toLowerCase();
+        const extraTopics = Array.isArray(r.topics) ? r.topics.map(t => t.toLowerCase()) : [];
+        return {
+          name: r.name,
+          desc: r.description || "Public repository on github.com/jasonavecilla",
+          primary,
+          tags: [r.language || "Other", ...extraTopics.slice(0, 3)],
+          stars: r.stargazers_count || 0,
+          url: r.html_url
+        };
+      });
+  }
+
+  function render() {
+    const key = activeKey();
+    const activeObj = STACKS.find(s => s.key === key);
+
+    barEl.innerHTML = STACKS.map(s => `
+      <button class="seg ${key && key !== s.key ? "dim" : ""} ${key === s.key ? "active" : ""}"
+        style="width:${s.pct}%;background:${s.color}"
+        data-key="${s.key}" title="${s.label} (${s.pct}%)"></button>
+    `).join("");
+
+    legendEl.innerHTML = STACKS.map(s => `
+      <button class="pill ${key && key !== s.key ? "dim" : ""} ${locked === s.key ? "active" : ""}" data-key="${s.key}">
+        <span class="dot" style="background:${s.color}"></span>
+        <span>${s.label}</span>
+        <span class="pct">${s.pct}%</span>
+      </button>
+    `).join("");
+
+    const matches = REPOS.filter(r => !key || r.primary === key);
+    statusEl.textContent = activeObj
+      ? `${locked ? "LOCKED" : "PREVIEW"}: ${activeObj.label.toUpperCase()} (${String(matches.length).padStart(2, "0")} REPOS)`
+      : `ALL STACKS (${String(REPOS.length).padStart(2, "0")} PUBLIC REPOS)`;
+
+    gridEl.innerHTML = REPOS.map(r => {
+      const isMatch = !key || r.primary === key;
+      return `
+        <a class="repo ${key ? (isMatch ? "match" : "dim") : ""}" href="${r.url}" target="_blank" rel="noopener">
+          <div class="repo-top">
+            <span class="repo-title">${r.name}</span>
+            <span class="repo-meta">★ ${r.stars}</span>
+          </div>
+          <p class="repo-desc">${r.desc}</p>
+          <div class="tags">
+            ${r.tags.map((t, i) => `<span class="tag ${i === 0 && key === r.primary ? "hit" : ""}">${t}</span>`).join("")}
+          </div>
+        </a>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-key]").forEach(el => {
+      el.onmouseenter = () => { hovered = el.dataset.key; render(); };
+      el.onmouseleave = () => { hovered = null; render(); };
+      el.onclick = () => { locked = locked === el.dataset.key ? null : el.dataset.key; render(); };
+    });
+  }
+
+  async function init() {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+      let rawRepos = null;
+
+      if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+        rawRepos = cached.data;
+        badgeEl.textContent = "GITHUB CONNECTED (CACHED)";
+      } else {
+        const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`, {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        rawRepos = await res.json();
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: rawRepos }));
+        badgeEl.textContent = "GITHUB CONNECTED • LIVE";
+      }
+
+      REPOS = normalizeRepos(rawRepos);
+      STACKS = buildStacksFromRepos(rawRepos.filter(r => !r.fork));
+    } catch (err) {
+      REPOS = normalizeRepos(FALLBACK_REPOS);
+      STACKS = buildStacksFromRepos(FALLBACK_REPOS);
+      badgeEl.textContent = "CURATED FALLBACK";
+      badgeEl.classList.add("fallback");
+    }
+    render();
+  }
+
+  init();
+</script>
+</body>
+</html>
