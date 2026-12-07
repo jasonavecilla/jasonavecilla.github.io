@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Releases &amp; Changelog (v1.0) — Jason Avecilla</title>
+  <style>
+    :root { --bg:#0b0f17; --surface:#111827; --surface-2:#0d131f; --border:#1f2937; --text:#f3f4f6; --muted:#9ca3af; --accent:#38bdf8; --ok:#4ade80; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.55; }
+    .wrap { max-width:880px; margin:0 auto; padding:36px 18px 64px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12px; }
+    .back-link { color:var(--accent); text-decoration:none; border:1px solid var(--border); background:var(--surface); padding:6px 12px; border-radius:6px; }
+    .meta-mono { color:var(--muted); }
+    .hero { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:18px; }
+    .hero-top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+    h1 { margin:0; font-size:22px; font-weight:600; }
+    .badge { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:11px; padding:3px 9px; border-radius:999px; background:rgba(74,222,128,.12); border:1px solid rgba(74,222,128,.35); color:var(--ok); }
+    .desc { margin:0 0 14px; color:var(--muted); font-size:14px; }
+    .specs { display:flex; flex-wrap:wrap; gap:14px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:11.5px; color:var(--muted); }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .filter-btn { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12px; padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+    .filter-btn.active, .filter-btn:hover { border-color:var(--accent); background:rgba(56,189,248,.12); }
+    .list { display:grid; gap:10px; margin-bottom:22px; }
+    .item { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 16px; }
+    .item-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+    .tag { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:10.5px; text-transform:uppercase; padding:2px 7px; border-radius:4px; border:1px solid var(--border); background:var(--surface-2); }
+    .tag-added { color:var(--ok); border-color:rgba(74,222,128,.35); }
+    .tag-improved { color:var(--accent); border-color:rgba(56,189,248,.35); }
+    .tag-fixed { color:#fbbf24; border-color:rgba(251,191,36,.35); }
+    .item-title { font-weight:600; font-size:14px; }
+    .item-body { margin:0; color:var(--muted); font-size:13px; }
+    .checksum-box { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 16px; font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:11.5px; }
+    .checksum-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; }
+    code { background:var(--surface-2); border:1px solid var(--border); padding:4px 8px; border-radius:5px; color:var(--text); word-break:break-all; }
+    .copy-btn { font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:11px; padding:5px 10px; border-radius:5px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="./">← Back to Portfolio</a>
+      <span class="meta-mono">jasonavecilla.github.io/releases.html</span>
+    </div>
+    <section class="hero">
+      <div class="hero-top">
+        <h1>Release v1.0.0 — Telemetry &amp; Stack Breakdown</h1>
+        <span class="badge">v1.0.0 RELEASED</span>
+      </div>
+      <p class="desc">Initial production release integrating interactive repository stack filtering inside the #03 telemetry section with rate-limit-safe fallback handling.</p>
+      <div class="specs"><span>Date: 2026-12-07</span><span>Commit: dec6afd</span><span>Target: main</span></div>
+    </section>
+    <div class="filters">
+      <button type="button" class="filter-btn active" data-filter="all">All (4)</button>
+      <button type="button" class="filter-btn" data-filter="added">Added (1)</button>
+      <button type="button" class="filter-btn" data-filter="improved">Improved (2)</button>
+      <button type="button" class="filter-btn" data-filter="fixed">Fixed (1)</button>
+    </div>
+    <div class="list" id="changelogList"></div>
+    <section class="checksum-box">
+      <div class="meta-mono">RELEASE ARTIFACT CHECKSUM (SHA-256)</div>
+      <div class="checksum-row">
+        <code id="hashVal">9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</code>
+        <button type="button" class="copy-btn" id="copyHash">Copy</button>
+      </div>
+    </section>
+  </div>
+  <script>
+    const ENTRIES = [
+      { type:"added", title:"Interactive Language & Stack Breakdown in #03 Telemetry", body:"Added clickable and hoverable language segments, filter pills, and matching repository cards inside #langBarsContainer." },
+      { type:"improved", title:"Tap & Filter Reset Controls for Mobile Viewports", body:"Added clear selection state and a Reset control so touch users can toggle or clear stack filters smoothly." },
+      { type:"improved", title:"Multi-Layer Storage Cache (sessionStorage + localStorage)", body:"Caches fetched repository metadata for up to 30 minutes to reduce repeated unauthenticated GitHub API requests." },
+      { type:"fixed", title:"4-Second Fetch Timeout & Instant Snapshot Fallback", body:"Prevented loading stalls when GitHub API rate limits (403) or network delays occur on mobile/in-app browsers." }
+    ];
+    const listEl = document.getElementById("changelogList");
+    const buttons = document.querySelectorAll(".filter-btn");
+    let current = "all";
+    function renderList() {
+      const items = current === "all" ? ENTRIES : ENTRIES.filter(e => e.type === current);
+      listEl.innerHTML = items.map(item => `<article class="item"><div class="item-head"><span class="tag tag-${item.type}">${item.type}</span><span class="item-title">${item.title}</span></div><p class="item-body">${item.body}</p></article>`).join("");
+    }
+    buttons.forEach(btn => btn.addEventListener("click", () => {
+      current = btn.dataset.filter;
+      buttons.forEach(b => b.classList.toggle("active", b === btn));
+      renderList();
+    }));
+    document.getElementById("copyHash").addEventListener("click", (e) => {
+      navigator.clipboard?.writeText(document.getElementById("hashVal").textContent);
+      e.target.textContent = "Copied";
+      setTimeout(() => { e.target.textContent = "Copy"; }, 1400);
+    });
+    renderList();
+  </script>
+</body>
+</html>
