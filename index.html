@@ -1173,6 +1173,17 @@ Loading live pinned repositories from GitHub...</pre>
       font-size: 11px;
     }
     .ja-in-status { color: #38bdf8; }
+    .ja-in-actions { display: flex; align-items: center; gap: 6px; }
+    .ja-in-reset {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #0f1623;
+      border: 1px solid #374151;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
     .ja-in-badge {
       font-size: 10px;
       padding: 2px 7px;
@@ -1183,7 +1194,7 @@ Loading live pinned repositories from GitHub...</pre>
     }
     .ja-in-bar {
       display: flex;
-      height: 10px;
+      height: 12px;
       border-radius: 999px;
       overflow: hidden;
       background: #0d131f;
@@ -1196,9 +1207,10 @@ Loading live pinned repositories from GitHub...</pre>
       border: 0;
       padding: 0;
       cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease, filter 0.15s ease;
     }
     .ja-in-seg.dim { opacity: 0.25; }
-    .ja-in-seg.active { filter: brightness(1.2); }
+    .ja-in-seg.active { filter: brightness(1.25); }
     .ja-in-legend {
       display: flex;
       flex-wrap: wrap;
@@ -1214,12 +1226,16 @@ Loading live pinned repositories from GitHub...</pre>
       color: #f3f4f6;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
-      padding: 4px 9px;
+      padding: 5px 9px;
       border-radius: 6px;
       cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
     }
-    .ja-in-pill:hover, .ja-in-pill.active { border-color: #38bdf8; }
-    .ja-in-pill.dim { opacity: 0.4; }
+    .ja-in-pill:hover, .ja-in-pill.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .ja-in-pill.dim { opacity: 0.42; }
     .ja-in-dot { width: 7px; height: 7px; border-radius: 50%; }
     .ja-in-pct { color: #9ca3af; }
     .ja-in-grid {
@@ -1235,9 +1251,10 @@ Loading live pinned repositories from GitHub...</pre>
       border: 1px solid #1f2937;
       border-radius: 8px;
       padding: 10px 12px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
     }
     .ja-in-repo:hover, .ja-in-repo.match { border-color: #38bdf8; }
-    .ja-in-repo.dim { opacity: 0.28; }
+    .ja-in-repo.dim { opacity: 0.25; }
     .ja-in-repo-top {
       display: flex;
       justify-content: space-between;
@@ -1279,7 +1296,10 @@ Loading live pinned repositories from GitHub...</pre>
 
   <div class="ja-in-meta">
     <span class="ja-in-status" id="jaStackStatus">SYNCING...</span>
-    <span class="ja-in-badge" id="jaStackBadge">LIVE</span>
+    <div class="ja-in-actions">
+      <button type="button" class="ja-in-reset" id="jaStackReset" style="display:none;">RESET</button>
+      <span class="ja-in-badge" id="jaStackBadge">LIVE</span>
+    </div>
   </div>
   <div class="ja-in-bar" id="jaStackBar"></div>
   <div class="ja-in-legend" id="jaStackLegend"></div>
@@ -1288,7 +1308,7 @@ Loading live pinned repositories from GitHub...</pre>
   <script>
   (function () {
     const USER = "jasonavecilla";
-    const CACHE_KEY = "ja_card03_stack_v3";
+    const CACHE_KEY = "ja_card03_stack_v4";
     const TTL = 15 * 60 * 1000;
     const COLORS = {
       HTML: "#e34c26", CSS: "#38bdf8", JavaScript: "#f1e05a",
@@ -1302,21 +1322,46 @@ Loading live pinned repositories from GitHub...</pre>
     ];
     const FALLBACK_REPOS = [
       {
+        name: "plate-palette",
+        desc: "Web-based culinary and color/interface showcase built with modern JavaScript.",
+        primary: "javascript",
+        tags: ["JavaScript", "UI"],
+        stars: 0,
+        url: "https://github.com/jasonavecilla/plate-palette"
+      },
+      {
+        name: "blogify",
+        desc: "Full-stack publishing and content management platform.",
+        primary: "javascript",
+        tags: ["JavaScript", "CMS"],
+        stars: 0,
+        url: "https://github.com/jasonavecilla/blogify"
+      },
+      {
         name: "jasonavecilla.github.io",
         desc: "Minimalist developer portfolio & static telemetry system.",
         primary: "html",
         tags: ["HTML", "CSS", "UX Design"],
         stars: 1,
         url: "https://github.com/jasonavecilla/jasonavecilla.github.io"
+      },
+      {
+        name: "stack-breakdown-ui",
+        desc: "Minimalist language & stack breakdown layout experiment.",
+        primary: "css",
+        tags: ["CSS", "Monospace"],
+        stars: 0,
+        url: "https://github.com/jasonavecilla/jasonavecilla.github.io"
       }
     ];
 
-    let STACKS = [], REPOS = [], locked = null, hovered = null;
+    let STACKS = [], REPOS = [], selected = null, hovered = null;
     const barEl = document.getElementById("jaStackBar");
     const legEl = document.getElementById("jaStackLegend");
     const gridEl = document.getElementById("jaStackGrid");
     const stEl = document.getElementById("jaStackStatus");
     const bgEl = document.getElementById("jaStackBadge");
+    const resetEl = document.getElementById("jaStackReset");
 
     if (!barEl || !legEl || !gridEl) return;
 
@@ -1338,7 +1383,7 @@ Loading live pinned repositories from GitHub...</pre>
     }
 
     function normRepos(raw) {
-      return raw.filter(r => !r.fork).slice(0, 4).map(r => ({
+      return raw.filter(r => !r.fork).slice(0, 6).map(r => ({
         name: r.name,
         desc: r.description || "Public repository on github.com/jasonavecilla",
         primary: (r.language || "Other").toLowerCase(),
@@ -1348,8 +1393,12 @@ Loading live pinned repositories from GitHub...</pre>
       }));
     }
 
+    function activeKey() {
+      return hovered || selected;
+    }
+
     function render() {
-      const key = hovered || locked;
+      const key = activeKey();
       const activeObj = STACKS.find(s => s.key === key);
 
       barEl.innerHTML = STACKS.map(s =>
@@ -1357,13 +1406,17 @@ Loading live pinned repositories from GitHub...</pre>
       ).join("");
 
       legEl.innerHTML = STACKS.map(s =>
-        `<button type="button" class="ja-in-pill ${key && key !== s.key ? "dim" : ""} ${locked === s.key ? "active" : ""}" data-jastack="${s.key}"><span class="ja-in-dot" style="background:${s.color}"></span><span>${s.label}</span><span class="ja-in-pct">${s.pct}%</span></button>`
+        `<button type="button" class="ja-in-pill ${key && key !== s.key ? "dim" : ""} ${selected === s.key ? "active" : ""}" data-jastack="${s.key}"><span class="ja-in-dot" style="background:${s.color}"></span><span>${s.label}</span><span class="ja-in-pct">${s.pct}%</span></button>`
       ).join("");
 
       const matches = REPOS.filter(r => !key || r.primary === key);
       stEl.textContent = activeObj
-        ? `${locked ? "LOCKED" : "FILTER"}: ${activeObj.label.toUpperCase()} (${String(matches.length).padStart(2, "0")})`
-        : `STACK FILTER (${String(REPOS.length).padStart(2, "0")} REPOS)`;
+        ? `${selected ? "SELECTED" : "HOVER"}: ${activeObj.label.toUpperCase()} (${String(matches.length).padStart(2, "0")})`
+        : `ALL STACKS (${String(REPOS.length).padStart(2, "0")} REPOS)`;
+
+      if (resetEl) {
+        resetEl.style.display = selected ? "inline-block" : "none";
+      }
 
       gridEl.innerHTML = REPOS.map(r => {
         const ok = !key || r.primary === key;
@@ -1371,10 +1424,24 @@ Loading live pinned repositories from GitHub...</pre>
       }).join("");
 
       document.querySelectorAll("#langBarsContainer [data-jastack]").forEach(el => {
-        el.onmouseenter = () => { hovered = el.dataset.jastack; render(); };
-        el.onmouseleave = () => { hovered = null; render(); };
-        el.onclick = () => { locked = locked === el.dataset.jastack ? null : el.dataset.jastack; render(); };
+        const k = el.dataset.jastack;
+        el.onmouseenter = () => { hovered = k; render(); };
+        el.onmouseleave = () => { if (hovered === k) { hovered = null; render(); } };
+        el.onclick = (e) => {
+          e.preventDefault();
+          selected = selected === k ? null : k;
+          hovered = null;
+          render();
+        };
       });
+    }
+
+    if (resetEl) {
+      resetEl.onclick = () => {
+        selected = null;
+        hovered = null;
+        render();
+      };
     }
 
     async function init() {
