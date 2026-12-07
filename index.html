@@ -2445,5 +2445,91 @@ setTimeout(() => {
 </div>
 <!-- JA-RELEASES-LINK-END -->
 
+
+<!-- JA-TELEMETRY-ANIM-START -->
+<style>
+  .ja-bar-5s {
+    transition: width 5000ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  function runBars() {
+    const els = Array.from(document.querySelectorAll("div, span"));
+    els.forEach((el) => {
+      if (el.children.length > 0) return;
+      const rect = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const isBar = rect.height >= 2 && rect.height <= 22 && rect.width >= 6;
+      if (!isBar) return;
+
+      let target = "";
+      if (el.dataset && el.dataset.pct) {
+        const pct = parseFloat(el.dataset.pct);
+        if (!Number.isNaN(pct) && pct > 0) target = pct + "%";
+      }
+      if (!target && el.style && el.style.width && el.style.width.includes("%") && el.style.width.trim() !== "0%") {
+        target = el.style.width.trim();
+      }
+      if (!target && el.parentElement) {
+        const bw = parseFloat(cs.width);
+        const pw = parseFloat(getComputedStyle(el.parentElement).width);
+        if (!Number.isNaN(bw) && !Number.isNaN(pw) && pw > 0 && bw > 4) {
+          target = Math.min(100, Math.max(2, (bw / pw) * 100)).toFixed(1) + "%";
+        }
+      }
+      if (!target) return;
+
+      el.classList.add("ja-bar-5s");
+      el.style.setProperty("width", "0%", "important");
+      void el.offsetWidth;
+      requestAnimationFrame(() => {
+        el.style.setProperty("width", target, "important");
+      });
+    });
+  }
+
+  function runCounters() {
+    const nodes = Array.from(document.querySelectorAll("div, span, p, strong, h1, h2, h3, h4")).filter((el) => {
+      if (el.children.length > 0) return false;
+      const t = (el.textContent || "").trim();
+      return /^(0\d|[1-9]\d?)$/.test(t);
+    });
+
+    nodes.forEach((el) => {
+      const raw = (el.textContent || "").trim();
+      const target = parseInt(raw, 10);
+      if (Number.isNaN(target) || target <= 0) return;
+      const pad = raw.startsWith("0") && raw.length === 2 ? 2 : 0;
+      const t0 = performance.now();
+      const dur = 5000;
+
+      function tick(now) {
+        const p = Math.min((now - t0) / dur, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(ease * target);
+        el.textContent = pad ? String(val).padStart(pad, "0") : String(val);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function startAnim() {
+    runBars();
+    runCounters();
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    setTimeout(startAnim, 200);
+  } else {
+    window.addEventListener("DOMContentLoaded", () => setTimeout(startAnim, 200));
+  }
+})();
+</script>
+<!-- JA-TELEMETRY-ANIM-END -->
+
 </body>
 </html>
