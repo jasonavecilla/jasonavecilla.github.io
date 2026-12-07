@@ -91,5 +91,64 @@
     });
     renderList();
   </script>
+
+<script>
+(async function () {
+  const OWNER = "jasonavecilla";
+  const REPO = "jasonavecilla.github.io";
+  const heroMeta = document.querySelector(".specs");
+  const heroTitle = document.querySelector(".hero h1");
+  const heroDesc = document.querySelector(".hero .desc");
+
+  function renderLiveEntries(entries) {
+    if (!Array.isArray(entries) || !entries.length) return;
+    const listEl = document.getElementById("changelogList");
+    if (listEl) {
+      listEl.innerHTML = entries.map(item => `
+        <article class="item">
+          <div class="item-head">
+            <span class="tag tag-${item.type}">${item.type}</span>
+            <span class="item-title">${item.title}</span>
+          </div>
+          <p class="item-body">${item.body}</p>
+        </article>
+      `).join("");
+    }
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/commits?per_page=8`);
+    if (!res.ok) return;
+    const commits = await res.json();
+    if (!Array.isArray(commits) || !commits.length) return;
+
+    const latest = commits[0];
+    const sha7 = latest.sha.slice(0, 7);
+    const dateStr = (latest.commit?.author?.date || "").slice(0, 10);
+
+    if (heroTitle) heroTitle.textContent = `Latest GitHub Activity (${sha7})`;
+    if (heroDesc) heroDesc.textContent = `Live commit feed synced from ${OWNER}/${REPO} (${latest.commit?.message?.split("\n")[0] || "Update"}).`;
+    if (heroMeta) {
+      heroMeta.innerHTML = `<span>Date: ${dateStr || "Live"}</span><span>Commit: ${sha7}</span><span>Source: GitHub API</span>`;
+    }
+
+    const liveEntries = commits.map(c => {
+      const msg = (c.commit?.message || "").split("\n")[0];
+      const lower = msg.toLowerCase();
+      let type = "improved";
+      if (lower.startsWith("feat") || lower.includes("add")) type = "added";
+      else if (lower.startsWith("fix") || lower.includes("bug")) type = "fixed";
+      return {
+        type,
+        title: `${msg} (${c.sha.slice(0, 7)})`,
+        body: `Authored by ${c.commit?.author?.name || OWNER} on ${(c.commit?.author?.date || "").slice(0, 10)}.`
+      };
+    });
+
+    renderLiveEntries(liveEntries);
+  } catch (_) {}
+})();
+</script>
+
 </body>
 </html>
