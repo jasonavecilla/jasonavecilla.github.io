@@ -2447,9 +2447,10 @@ setTimeout(() => {
 
 
 
+
 <!-- JA-TELEMETRY-ANIM-START -->
 <style>
-  .ja-lang-bar-anim {
+  .ja-bar-smooth-5s {
     transition: width 5000ms cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
 </style>
@@ -2457,38 +2458,39 @@ setTimeout(() => {
 (function () {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  function getLangSection() {
-    const all = Array.from(document.querySelectorAll("section, div, article"));
-    return all.find((el) => {
-      const txt = (el.textContent || "");
-      return txt.includes("LIVE REPOSITORY LANGUAGE DISTRIBUTION") && txt.includes("JavaScript") && txt.includes("Python");
-    }) || document.body;
+  function getTelemetryBox() {
+    const els = Array.from(document.querySelectorAll("section, div, article"));
+    return els.find((el) => {
+      const t = el.textContent || "";
+      return t.includes("LIVE REPOSITORY LANGUAGE DISTRIBUTION") && t.includes("JavaScript") && t.includes("Python");
+    }) || null;
   }
 
-  function animateLangBars() {
-    const root = getLangSection();
-    const bars = Array.from(root.querySelectorAll("div, span")).filter((el) => {
+  function animateBarsOnce() {
+    const box = getTelemetryBox();
+    if (!box) return;
+
+    const bars = Array.from(box.querySelectorAll("div, span")).filter((el) => {
       if (el.children.length > 0) return false;
-      if (el.closest('[class*="contrib"], [id*="contrib"], [class*="heatmap"], [id*="heatmap"]')) return false;
-      const rect = el.getBoundingClientRect();
+      if (el.dataset.jaBarDone === "1") return false;
+      const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      const bg = cs.backgroundColor;
-      const hasBg = bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent";
-      const hasPctStyle = (el.style && el.style.width && el.style.width.includes("%")) || !!(el.dataset && el.dataset.pct);
-      return rect.height >= 2 && rect.height <= 14 && rect.width >= 8 && (hasBg || hasPctStyle);
+      const hasBg = cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent";
+      const hasPct = (el.style && el.style.width && el.style.width.includes("%")) || !!(el.dataset && el.dataset.pct);
+      return r.height >= 2 && r.height <= 14 && r.width >= 8 && (hasBg || hasPct);
     });
 
     bars.forEach((el) => {
       let target = "";
       if (el.dataset && el.dataset.pct) {
-        const p = parseFloat(el.dataset.pct);
-        if (!Number.isNaN(p) && p > 0) target = p + "%";
+        const n = parseFloat(el.dataset.pct);
+        if (!Number.isNaN(n) && n > 0) target = n + "%";
       }
       if (!target && el.style && el.style.width && el.style.width.includes("%") && el.style.width.trim() !== "0%") {
         target = el.style.width.trim();
       }
       if (!target && el.parentElement) {
-        const bw = parseFloat(cs.width || getComputedStyle(el).width);
+        const bw = parseFloat(getComputedStyle(el).width);
         const pw = parseFloat(getComputedStyle(el.parentElement).width);
         if (!Number.isNaN(bw) && !Number.isNaN(pw) && pw > 0 && bw > 4) {
           target = Math.min(100, Math.max(2, (bw / pw) * 100)).toFixed(1) + "%";
@@ -2496,7 +2498,8 @@ setTimeout(() => {
       }
       if (!target) return;
 
-      el.classList.add("ja-lang-bar-anim");
+      el.dataset.jaBarDone = "1";
+      el.classList.add("ja-bar-smooth-5s");
       el.style.setProperty("width", "0%", "important");
       void el.offsetWidth;
       requestAnimationFrame(() => {
@@ -2505,43 +2508,54 @@ setTimeout(() => {
     });
   }
 
-  function animateRepoCounters() {
-    const root = getLangSection();
-    const nodes = Array.from(root.querySelectorAll("div, span, p, strong, h1, h2, h3, h4")).filter((el) => {
+  function animateCountersOnce() {
+    const box = getTelemetryBox();
+    if (!box) return;
+
+    const targets = Array.from(box.querySelectorAll("div, span, p, strong, h1, h2, h3, h4")).filter((el) => {
       if (el.children.length > 0) return false;
+      if (el.dataset.jaCountDone === "1") return false;
       const txt = (el.textContent || "").trim();
       return txt === "06" || txt === "6" || txt === "42";
     });
 
-    nodes.forEach((el) => {
+    targets.forEach((el) => {
       const raw = (el.textContent || "").trim();
-      const target = parseInt(raw, 10);
-      if (Number.isNaN(target) || target <= 0) return;
-      const pad = raw.startsWith("0") && raw.length === 2 ? 2 : 0;
-      const t0 = performance.now();
-      const dur = 5000;
+      const finalNum = parseInt(raw, 10);
+      if (Number.isNaN(finalNum) || finalNum <= 0) return;
 
-      function tick(now) {
-        const p = Math.min((now - t0) / dur, 1);
-        const ease = 1 - Math.pow(1 - p, 3);
-        const val = Math.round(ease * target);
+      el.dataset.jaCountDone = "1";
+      const pad = raw.startsWith("0") && raw.length === 2 ? 2 : 0;
+      const start = performance.now();
+      const duration = 5000;
+
+      function frame(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(eased * finalNum);
         el.textContent = pad ? String(val).padStart(pad, "0") : String(val);
-        if (p < 1) requestAnimationFrame(tick);
+        if (p < 1) requestAnimationFrame(frame);
       }
-      requestAnimationFrame(tick);
+      requestAnimationFrame(frame);
     });
   }
 
-  function start() {
-    animateLangBars();
-    animateRepoCounters();
+  function tryRun() {
+    animateBarsOnce();
+    animateCountersOnce();
   }
 
-  if (document.readyState === "complete" || document.readyState === "interactive") {
-    setTimeout(start, 200);
-  } else {
-    window.addEventListener("DOMContentLoaded", () => setTimeout(start, 200));
-  }
+  const observer = new MutationObserver(() => {
+    tryRun();
+  });
+
+  window.addEventListener("load", () => {
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    setTimeout(() => {
+      tryRun();
+      setTimeout(() => observer.disconnect(), 5200);
+    }, 400);
+  });
 })();
 </script>
 <!-- JA-TELEMETRY-ANIM-END -->
