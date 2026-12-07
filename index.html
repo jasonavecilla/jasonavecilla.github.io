@@ -2402,6 +2402,52 @@ setTimeout(() => {
 </script>
 
 
+
+<!-- JA-ACTIVE-TOP-START -->
+<div id="jaActiveTopBar" style="max-width:960px;margin:12px auto 24px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;">
+  <span id="jaActiveSection" style="color:#9ca3af;">ACTIVE: TOP</span>
+  <a href="#top" id="jaBackToTop" style="color:#38bdf8;text-decoration:none;border:1px solid #1f2937;background:#111827;padding:6px 11px;border-radius:6px;">
+    Top ↑
+  </a>
+</div>
+<script>
+(function () {
+  if (!document.getElementById("top") && document.body) {
+    document.body.id = "top";
+  }
+  const activeEl = document.getElementById("jaActiveSection");
+  const topBtn = document.getElementById("jaBackToTop");
+
+  topBtn?.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+
+  const sections = Array.from(document.querySelectorAll("section[id], main[id], header[id], footer[id]"));
+  if (!activeEl || !sections.length) return;
+
+  function updateActive() {
+    if (window.scrollY < 120) {
+      activeEl.textContent = "ACTIVE: TOP";
+      return;
+    }
+    let current = sections[0];
+    for (const sec of sections) {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.35) {
+        current = sec;
+      }
+    }
+    const label = (current.dataset.label || current.id || "SECTION").toUpperCase();
+    activeEl.textContent = `ACTIVE: ${label}`;
+  }
+
+  window.addEventListener("scroll", updateActive, { passive: true });
+  updateActive();
+})();
+</script>
+<!-- JA-ACTIVE-TOP-END -->
+
 <!-- JA-RELEASES-LINK-START -->
 <div id="jaReleasesLinkBar" style="max-width:960px;margin:12px auto 24px;padding:0 16px;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;"><a href="./releases.html" style="display:inline-block;color:#38bdf8;text-decoration:none;border:1px solid #1f2937;background:#111827;padding:7px 12px;border-radius:6px;">RELEASES &amp; CHANGELOG v1.0 →</a></div>
 <!-- JA-RELEASES-LINK-END -->
