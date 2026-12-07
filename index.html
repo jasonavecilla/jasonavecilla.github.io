@@ -2056,5 +2056,284 @@ setTimeout(() => {
   })();
 </script>
 
+
+<!-- INTERACTIVE LANGUAGE & STACK BREAKDOWN START -->
+<style>
+  .ja-stack-wrap {
+    max-width: 960px;
+    margin: 28px auto 40px;
+    padding: 0 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #f3f4f6;
+  }
+  .ja-stack-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .ja-stack-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .ja-stack-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+  }
+  .ja-stack-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ja-stack-status {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #38bdf8;
+  }
+  .ja-stack-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(46, 160, 67, 0.14);
+    border: 1px solid rgba(46, 160, 67, 0.4);
+    color: #4ade80;
+  }
+  .ja-stack-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #0d131f;
+    border: 1px solid #1f2937;
+    gap: 2px;
+    margin-bottom: 14px;
+  }
+  .ja-stack-seg {
+    height: 100%;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: opacity 0.15s ease, filter 0.15s ease;
+  }
+  .ja-stack-seg.dim { opacity: 0.25; }
+  .ja-stack-seg.active { filter: brightness(1.2); }
+  .ja-stack-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ja-stack-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #0f1623;
+    border: 1px solid #1f2937;
+    color: #f3f4f6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .ja-stack-pill:hover, .ja-stack-pill.active { border-color: #38bdf8; }
+  .ja-stack-pill.dim { opacity: 0.4; }
+  .ja-stack-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .ja-stack-pct { color: #9ca3af; }
+  .ja-stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .ja-stack-repo {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 15px;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .ja-stack-repo:hover, .ja-stack-repo.match { border-color: #38bdf8; }
+  .ja-stack-repo.dim { opacity: 0.28; }
+  .ja-stack-repo-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ja-stack-repo-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f3f4f6;
+    word-break: break-word;
+  }
+  .ja-stack-repo-meta {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #9ca3af;
+    white-space: nowrap;
+  }
+  .ja-stack-repo-desc {
+    font-size: 12.5px;
+    color: #9ca3af;
+    margin: 0 0 10px;
+    line-height: 1.45;
+  }
+  .ja-stack-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ja-stack-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #0f1623;
+    border: 1px solid #1f2937;
+    color: #9ca3af;
+  }
+  .ja-stack-tag.hit { color: #f3f4f6; border-color: #38bdf8; }
+</style>
+
+<section class="ja-stack-wrap" id="ja-stack-section" aria-label="Language and Stack Breakdown">
+  <div class="ja-stack-card">
+    <div class="ja-stack-head">
+      <span class="ja-stack-label">LANGUAGE &amp; STACK BREAKDOWN</span>
+      <div class="ja-stack-right">
+        <span class="ja-stack-status" id="jaStackStatus">SYNCING...</span>
+        <span class="ja-stack-badge" id="jaStackBadge">GITHUB LIVE</span>
+      </div>
+    </div>
+    <div class="ja-stack-bar" id="jaStackBar"></div>
+    <div class="ja-stack-legend" id="jaStackLegend"></div>
+  </div>
+  <div class="ja-stack-grid" id="jaStackGrid"></div>
+</section>
+
+<script>
+(function () {
+  const USER = "jasonavecilla";
+  const CACHE_KEY = "ja_embed_stack_v1";
+  const TTL = 10 * 60 * 1000;
+  const COLORS = {
+    HTML: "#e34c26", CSS: "#38bdf8", JavaScript: "#facc15",
+    TypeScript: "#60a5fa", Python: "#34d399", "C++": "#f472b6",
+    C: "#94a3b8", Shell: "#2ea043", Other: "#a78bfa"
+  };
+  const FALLBACK = [{
+    name: "jasonavecilla.github.io",
+    description: "Minimalist developer portfolio & static telemetry system.",
+    language: "HTML",
+    topics: ["css", "ux-design"],
+    stargazers_count: 1,
+    html_url: "https://github.com/jasonavecilla/jasonavecilla.github.io"
+  }];
+
+  let STACKS = [], REPOS = [], locked = null, hovered = null;
+  const barEl = document.getElementById("jaStackBar");
+  const legEl = document.getElementById("jaStackLegend");
+  const gridEl = document.getElementById("jaStackGrid");
+  const stEl = document.getElementById("jaStackStatus");
+  const bgEl = document.getElementById("jaStackBadge");
+
+  if (!barEl || !legEl || !gridEl) return;
+
+  function buildStacks(repos) {
+    const counts = {};
+    repos.forEach(r => {
+      const l = r.language || "Other";
+      counts[l] = (counts[l] || 0) + 1;
+    });
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const total = entries.reduce((s, [, c]) => s + c, 0) || 1;
+    let sum = 0;
+    return entries.map(([lang, count], i) => {
+      let pct = Math.round((count / total) * 100);
+      if (i === entries.length - 1) pct = Math.max(1, 100 - sum);
+      sum += pct;
+      return { key: lang.toLowerCase(), label: lang, pct, color: COLORS[lang] || "#a78bfa" };
+    });
+  }
+
+  function normRepos(raw) {
+    return raw.filter(r => !r.fork).slice(0, 6).map(r => ({
+      name: r.name,
+      desc: r.description || "Public repository on github.com/jasonavecilla",
+      primary: (r.language || "Other").toLowerCase(),
+      tags: [r.language || "Other", ...(Array.isArray(r.topics) ? r.topics.slice(0, 3) : [])],
+      stars: r.stargazers_count || 0,
+      url: r.html_url
+    }));
+  }
+
+  function render() {
+    const key = hovered || locked;
+    const activeObj = STACKS.find(s => s.key === key);
+
+    barEl.innerHTML = STACKS.map(s =>
+      `<button type="button" class="ja-stack-seg ${key && key !== s.key ? "dim" : ""} ${key === s.key ? "active" : ""}" style="width:${s.pct}%;background:${s.color}" data-jastack="${s.key}" title="${s.label} (${s.pct}%)"></button>`
+    ).join("");
+
+    legEl.innerHTML = STACKS.map(s =>
+      `<button type="button" class="ja-stack-pill ${key && key !== s.key ? "dim" : ""} ${locked === s.key ? "active" : ""}" data-jastack="${s.key}"><span class="ja-stack-dot" style="background:${s.color}"></span><span>${s.label}</span><span class="ja-stack-pct">${s.pct}%</span></button>`
+    ).join("");
+
+    const matches = REPOS.filter(r => !key || r.primary === key);
+    stEl.textContent = activeObj
+      ? `${locked ? "LOCKED" : "PREVIEW"}: ${activeObj.label.toUpperCase()} (${String(matches.length).padStart(2, "0")})`
+      : `ALL STACKS (${String(REPOS.length).padStart(2, "0")} REPOS)`;
+
+    gridEl.innerHTML = REPOS.map(r => {
+      const ok = !key || r.primary === key;
+      return `<a class="ja-stack-repo ${key ? (ok ? "match" : "dim") : ""}" href="${r.url}" target="_blank" rel="noopener"><div class="ja-stack-repo-top"><span class="ja-stack-repo-title">${r.name}</span><span class="ja-stack-repo-meta">★ ${r.stars}</span></div><p class="ja-stack-repo-desc">${r.desc}</p><div class="ja-stack-tags">${r.tags.map((t, i) => `<span class="ja-stack-tag ${i === 0 && key === r.primary ? "hit" : ""}">${t}</span>`).join("")}</div></a>`;
+    }).join("");
+
+    document.querySelectorAll("[data-jastack]").forEach(el => {
+      el.onmouseenter = () => { hovered = el.dataset.jastack; render(); };
+      el.onmouseleave = () => { hovered = null; render(); };
+      el.onclick = () => { locked = locked === el.dataset.jastack ? null : el.dataset.jastack; render(); };
+    });
+  }
+
+  async function init() {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+      let raw = null;
+      if (cached && Date.now() - cached.ts < TTL) {
+        raw = cached.data;
+        bgEl.textContent = "CACHED";
+      } else {
+        const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        raw = await res.json();
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: raw }));
+        bgEl.textContent = "LIVE";
+      }
+      const own = raw.filter(r => !r.fork);
+      REPOS = normRepos(own);
+      STACKS = buildStacks(own);
+    } catch (e) {
+      REPOS = normRepos(FALLBACK);
+      STACKS = buildStacks(FALLBACK);
+      bgEl.textContent = "FALLBACK";
+    }
+    render();
+  }
+  init();
+})();
+</script>
+<!-- INTERACTIVE LANGUAGE & STACK BREAKDOWN END -->
+
 </body>
 </html>
