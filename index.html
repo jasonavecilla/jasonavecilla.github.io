@@ -1160,11 +1160,252 @@ Loading live pinned repositories from GitHub...</pre>
             <div>
               <div class="telemetry-subhead">03 // LIVE REPOSITORY LANGUAGE DISTRIBUTION</div>
               <div id="langBarsContainer">
-                <div class="lang-row">
-                  <div class="lang-label"><span>Repository language summary</span><span>--%</span></div>
-                  <div class="progress-track"><div class="progress-fill" style="width: 50%; background-color: var(--accent-blue);"></div></div>
-                </div>
-              </div>
+  <!-- JA-STACK-INLINE-START -->
+  <style>
+    .ja-in-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+    }
+    .ja-in-status { color: #38bdf8; }
+    .ja-in-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(46, 160, 67, 0.14);
+      border: 1px solid rgba(46, 160, 67, 0.4);
+      color: #4ade80;
+    }
+    .ja-in-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #0d131f;
+      border: 1px solid #1f2937;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+    .ja-in-seg {
+      height: 100%;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    .ja-in-seg.dim { opacity: 0.25; }
+    .ja-in-seg.active { filter: brightness(1.2); }
+    .ja-in-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .ja-in-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f1623;
+      border: 1px solid #1f2937;
+      color: #f3f4f6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .ja-in-pill:hover, .ja-in-pill.active { border-color: #38bdf8; }
+    .ja-in-pill.dim { opacity: 0.4; }
+    .ja-in-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .ja-in-pct { color: #9ca3af; }
+    .ja-in-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .ja-in-repo {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: #0d131f;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .ja-in-repo:hover, .ja-in-repo.match { border-color: #38bdf8; }
+    .ja-in-repo.dim { opacity: 0.28; }
+    .ja-in-repo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .ja-in-repo-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f3f4f6;
+      word-break: break-word;
+    }
+    .ja-in-repo-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .ja-in-repo-desc {
+      font-size: 11.5px;
+      color: #9ca3af;
+      margin: 0 0 6px;
+      line-height: 1.4;
+    }
+    .ja-in-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ja-in-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+    .ja-in-tag.hit { color: #f3f4f6; border-color: #38bdf8; }
+  </style>
+
+  <div class="ja-in-meta">
+    <span class="ja-in-status" id="jaStackStatus">SYNCING...</span>
+    <span class="ja-in-badge" id="jaStackBadge">LIVE</span>
+  </div>
+  <div class="ja-in-bar" id="jaStackBar"></div>
+  <div class="ja-in-legend" id="jaStackLegend"></div>
+  <div class="ja-in-grid" id="jaStackGrid"></div>
+
+  <script>
+  (function () {
+    const USER = "jasonavecilla";
+    const CACHE_KEY = "ja_card03_stack_v3";
+    const TTL = 15 * 60 * 1000;
+    const COLORS = {
+      HTML: "#e34c26", CSS: "#38bdf8", JavaScript: "#f1e05a",
+      TypeScript: "#60a5fa", Python: "#34d399", "C++": "#f472b6",
+      C: "#94a3b8", Shell: "#2ea043", Other: "#a78bfa"
+    };
+    const FALLBACK_STACKS = [
+      { key: "javascript", label: "JavaScript", pct: 42, color: "#f1e05a" },
+      { key: "html", label: "HTML", pct: 38, color: "#e34c26" },
+      { key: "css", label: "CSS", pct: 20, color: "#38bdf8" }
+    ];
+    const FALLBACK_REPOS = [
+      {
+        name: "jasonavecilla.github.io",
+        desc: "Minimalist developer portfolio & static telemetry system.",
+        primary: "html",
+        tags: ["HTML", "CSS", "UX Design"],
+        stars: 1,
+        url: "https://github.com/jasonavecilla/jasonavecilla.github.io"
+      }
+    ];
+
+    let STACKS = [], REPOS = [], locked = null, hovered = null;
+    const barEl = document.getElementById("jaStackBar");
+    const legEl = document.getElementById("jaStackLegend");
+    const gridEl = document.getElementById("jaStackGrid");
+    const stEl = document.getElementById("jaStackStatus");
+    const bgEl = document.getElementById("jaStackBadge");
+
+    if (!barEl || !legEl || !gridEl) return;
+
+    function buildStacks(repos) {
+      const counts = {};
+      repos.forEach(r => {
+        const l = r.language || "Other";
+        counts[l] = (counts[l] || 0) + 1;
+      });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const total = entries.reduce((s, [, c]) => s + c, 0) || 1;
+      let sum = 0;
+      return entries.map(([lang, count], i) => {
+        let pct = Math.round((count / total) * 100);
+        if (i === entries.length - 1) pct = Math.max(1, 100 - sum);
+        sum += pct;
+        return { key: lang.toLowerCase(), label: lang, pct, color: COLORS[lang] || "#a78bfa" };
+      });
+    }
+
+    function normRepos(raw) {
+      return raw.filter(r => !r.fork).slice(0, 4).map(r => ({
+        name: r.name,
+        desc: r.description || "Public repository on github.com/jasonavecilla",
+        primary: (r.language || "Other").toLowerCase(),
+        tags: [r.language || "Other", ...(Array.isArray(r.topics) ? r.topics.slice(0, 2) : [])],
+        stars: r.stargazers_count || 0,
+        url: r.html_url
+      }));
+    }
+
+    function render() {
+      const key = hovered || locked;
+      const activeObj = STACKS.find(s => s.key === key);
+
+      barEl.innerHTML = STACKS.map(s =>
+        `<button type="button" class="ja-in-seg ${key && key !== s.key ? "dim" : ""} ${key === s.key ? "active" : ""}" style="width:${s.pct}%;background:${s.color}" data-jastack="${s.key}" title="${s.label} (${s.pct}%)"></button>`
+      ).join("");
+
+      legEl.innerHTML = STACKS.map(s =>
+        `<button type="button" class="ja-in-pill ${key && key !== s.key ? "dim" : ""} ${locked === s.key ? "active" : ""}" data-jastack="${s.key}"><span class="ja-in-dot" style="background:${s.color}"></span><span>${s.label}</span><span class="ja-in-pct">${s.pct}%</span></button>`
+      ).join("");
+
+      const matches = REPOS.filter(r => !key || r.primary === key);
+      stEl.textContent = activeObj
+        ? `${locked ? "LOCKED" : "FILTER"}: ${activeObj.label.toUpperCase()} (${String(matches.length).padStart(2, "0")})`
+        : `STACK FILTER (${String(REPOS.length).padStart(2, "0")} REPOS)`;
+
+      gridEl.innerHTML = REPOS.map(r => {
+        const ok = !key || r.primary === key;
+        return `<a class="ja-in-repo ${key ? (ok ? "match" : "dim") : ""}" href="${r.url}" target="_blank" rel="noopener"><div class="ja-in-repo-top"><span class="ja-in-repo-title">${r.name}</span><span class="ja-in-repo-meta">★ ${r.stars}</span></div><p class="ja-in-repo-desc">${r.desc}</p><div class="ja-in-tags">${r.tags.map((t, i) => `<span class="ja-in-tag ${i === 0 && key === r.primary ? "hit" : ""}">${t}</span>`).join("")}</div></a>`;
+      }).join("");
+
+      document.querySelectorAll("#langBarsContainer [data-jastack]").forEach(el => {
+        el.onmouseenter = () => { hovered = el.dataset.jastack; render(); };
+        el.onmouseleave = () => { hovered = null; render(); };
+        el.onclick = () => { locked = locked === el.dataset.jastack ? null : el.dataset.jastack; render(); };
+      });
+    }
+
+    async function init() {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+        let raw = null;
+        if (cached && Date.now() - cached.ts < TTL) {
+          raw = cached.data;
+          bgEl.textContent = "CACHED";
+        } else {
+          const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          raw = await res.json();
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: raw }));
+          bgEl.textContent = "LIVE";
+        }
+        const own = raw.filter(r => !r.fork);
+        REPOS = normRepos(own);
+        STACKS = buildStacks(own);
+      } catch (e) {
+        STACKS = FALLBACK_STACKS;
+        REPOS = FALLBACK_REPOS;
+        bgEl.textContent = "SNAPSHOT";
+      }
+      render();
+    }
+    init();
+  })();
+  </script>
+  <!-- JA-STACK-INLINE-END -->
+</div>
             </div>
 
             <div class="kpi-stack">
